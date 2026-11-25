@@ -1,0 +1,70 @@
+/* Hauptaufgabe des Tages: selbst eintippen (wird in Todoist angelegt) oder in der Liste mit dem Stern markieren */
+let mainCur = null; // { day, id, content, done }
+
+async function loadMain() {
+  const { mainTask } = await store.get("mainTask");
+  mainCur = mainTask && mainTask.day === localDay() ? mainTask : null;
+}
+async function saveMain(m) { mainCur = m; await store.set({ mainTask: m }); renderMain(); markStars(); }
+
+function markStars() {
+  $$(".star").forEach((b) => {
+    const on = !!(mainCur && mainCur.id && mainCur.id === b.dataset.id);
+    b.textContent = on ? "★" : "☆";
+    b.classList.toggle("on", on);
+  });
+}
+function setMainFromTask(t) { return saveMain({ day: localDay(), id: String(t.id), content: t.content, done: false }); }
+
+async function createMain(text) {
+  const content = text.trim();
+  if (!content) return;
+  const status = $("main-status");
+  status.textContent = "";
+  let id = null;
+  if (S.tasks.token) {
+    try {
+      const r = await tdFetch("/tasks", S.tasks.token, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content, due_string: "today", priority: 4 }),
+      });
+      id = r && r.id ? String(r.id) : null;
+    } catch (e) { status.textContent = "In Todoist konnte die Aufgabe nicht angelegt werden. Sie bleibt nur hier gespeichert."; }
+  }
+  await saveMain({ day: localDay(), id, content, done: false });
+  if (id && typeof loadTasks === "function") loadTasks(S);
+}
+
+function renderMain() {
+  const box = $("main-body");
+  if (!box) return;
+  box.innerHTML = "";
+  if (!mainCur) {
+    const f = el("form", "main-form");
+    const i = document.createElement("input");
+    i.id = "main-input"; i.type = "text"; i.placeholder = "Was ist heute das Wichtigste?"; i.maxLength = 200; i.autocomplete = "off";
+    const b = el("button", "primary", "Setzen"); b.type = "submit";
+    f.append(i, b);
+    f.addEventListener("submit", (e) => { e.preventDefault(); createMain(i.value); });
+    box.append(f);
+    box.append(el("div", "main-hint", S.tasks.token ? "Wird in Todoist angelegt: heute fällig, Priorität 1. Oder markiere unten eine Aufgabe mit dem Stern." : "Oder markiere eine Aufgabe in der Liste mit dem Stern."));
+    return;
+  }
+  const row = el("div", "main-row" + (mainCur.done ? " done" : ""));
+  const chk = el("button", "check big"); chk.title = "Erledigt"; chk.disabled = mainCur.done;
+  chk.addEventListener("click", async () => {
+    if (mainCur.id && S.tasks.token) {
+      try { await tdFetch(`/tasks/${mainCur.id}/close`, S.tasks.token, { method: "POST" }); }
+      catch (e) { $("main-status").textContent = "Konnte die Aufgabe in Todoist nicht abhaken."; return; }
+    }
+    await saveMain({ ...mainCur, done: true });
+    if (typeof loadTasks === "function") loadTasks(S);
+  });
+  row.append(chk, el("div", "main-text", mainCur.content));
+  const change = el("button", "linkbtn", "ändern"); change.addEventListener("click", () => saveMain(null));
+  row.append(change);
+  box.append(row);
+  if (mainCur.done) box.append(el("div", "main-hint", "Geschafft. Gut gemacht."));
+}
+
+onRender(async () => { await loadMain(); renderMain(); markStars(); });

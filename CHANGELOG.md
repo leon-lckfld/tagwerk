@@ -1,0 +1,49 @@
+# Änderungsprotokoll
+
+## 0.7.0
+- Acht Farbthemen und ein frei einstellbares eigenes Thema
+- Fünf Schriftarten (nur Systemschriften)
+- Sechs Stil-Vorlagen: Alles drin, Hacker, Clean Girl, Fußball, Minimalist, Fokus pur
+- Stil-Auswahl in der Einführung
+
+## 0.6.0
+- Einführung beim ersten Start (neu einrichten oder Einstellungen importieren)
+- Hauptaufgabe des Tages: selbst eintippen (Todoist, heute, Priorität 1) oder mit dem Stern markieren
+- Todoist-Schnelleingabe
+- Notiz-Kasten mit Versand an Joplin über den Web Clipper
+- Countdowns (bis zu drei)
+- Fokus-Statistik
+- Sonnenauf- und -untergang beim Wetter, abschaltbar
+- Frei belegbare Tastenkürzel
+- Eigenes Hintergrundbild hochladen
+
+## 0.5.0
+- Einstellungen in Reiter aufgeteilt, Darstellung des Dialogs repariert
+- Kalender: beliebige iCal-Links (auch Proton), bis zu fünf Kalender, ganztägige Termine ausblendbar, drei Detailgrade
+- Fokus: Planung nach Anzahl der Sessions oder Gesamtzeit mit Vorschau, Pausen nur zwischen den Sessions, Timer oben links und hervorgehoben
+- Sounds für Session, Pause und Ende des Fokuszeitraums, auch ohne offenen Tab
+- Spotify-Minispieler im Tab
+- Aufgaben: Filter nach Priorität, Fälligkeit und Projekten, schlankere Liste
+- Uhr: Zeitzone wählbar, bis zu drei Weltuhren
+- Elemente abschaltbar und auf der Startseite einklappbar
+- Einstellungen als Datei exportieren und importieren, optional mit Passwort (AES-256)
+- Optionale Sync-Datei zwischen Browser-Profilen
+- Einstellungsformat mit Versionsnummer, ältere Stände werden automatisch umgewandelt
+
+## 0.4.0
+- Update-Hinweis: Einmal am Tag wird bei GitHub nach einer neueren Version gesucht, unten erscheint dann ein Hinweis mit Link zur Release-Seite
+- Die Prüfung lässt sich in den Einstellungen abschalten
+
+## 0.3.0
+- Fokus-Modus mit konfigurierbarem Pomodoro-Timer (Fokus, Pause, lange Pause, Runden)
+- Desktop-Benachrichtigung am Ende jeder Phase
+- Knopf zum Öffnen von Freedom
+- Spotify: Playlist startet beim Fokus-Beginn und pausiert in Pausen
+- Unsplash: Download-Meldung gemäß API-Richtlinien
+
+## 0.2.0
+- Wetter für bis zu drei Orte (Open-Meteo)
+- Termine des Tages aus Google Calendar über die geheime iCal-Adresse (nur lesend)
+
+## 0.1.0
+- Neuer Tab mit Uhr, Begrüßung, Tagesbild von Unsplash und Todoist-Aufgaben

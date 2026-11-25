@@ -1,0 +1,38 @@
+{
+  "manifest_version": 3,
+  "name": "Tagwerk",
+  "version": "0.7.0",
+  "description": "Persönlicher neuer Tab mit Aufgaben, Terminen, Wetter, Fokus-Timer und Spotify.",
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "icons": {
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "permissions": [
+    "storage",
+    "alarms",
+    "notifications",
+    "identity",
+    "offscreen"
+  ],
+  "host_permissions": [
+    "https://api.todoist.com/*",
+    "https://api.unsplash.com/*",
+    "https://api.open-meteo.com/*",
+    "https://geocoding-api.open-meteo.com/*",
+    "https://api.spotify.com/*",
+    "https://accounts.spotify.com/*",
+    "https://api.github.com/*",
+    "http://127.0.0.1/*",
+    "http://localhost/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ]
+}

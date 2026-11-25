@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>Neuer Tab</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="newtab.css">
+</head>
+<body>
+  <div id="bg"></div>
+  <div id="shade"></div>
+
+  <!-- Fokus-Timer oben links -->
+  <section id="focus" class="card focus" data-module="focus" data-collapsible="focus">
+    <header>
+      <span class="ttl">Fokus</span>
+      <span id="focus-mini" class="mini"></span>
+      <button class="collapse" title="Ein- oder ausklappen" aria-label="Ein- oder ausklappen"></button>
+    </header>
+    <div class="body">
+      <div id="focus-idle"></div>
+      <div id="focus-run" hidden>
+        <div id="focus-label" class="f-label"></div>
+        <div id="focus-time" class="f-time">00:00</div>
+        <div id="focus-total" class="f-total"></div>
+        <div class="f-btns">
+          <button id="focus-pp">Pause</button>
+          <button id="focus-skip" title="Zum nächsten Schritt springen">Nächste</button>
+          <button id="focus-stop" title="Abbrechen">Stopp</button>
+        </div>
+      </div>
+      <button id="focus-stats" class="linkbtn">Statistik</button>
+      <a id="freedom" class="freedom" target="_blank" rel="noopener" hidden>Freedom öffnen</a>
+    </div>
+  </section>
+
+  <!-- Wetter oben rechts -->
+  <section id="weather" class="card weather" data-module="weather" data-collapsible="weather" hidden>
+    <header><span class="ttl">Wetter</span><button class="collapse" aria-label="Ein- oder ausklappen"></button></header>
+    <div class="body"><div id="weather-cards"></div></div>
+  </section>
+
+  <!-- Mitte -->
+  <main>
+    <div data-module="clock" class="center">
+      <div id="clock"></div>
+      <div id="date"></div>
+      <div id="worldclocks"></div>
+    </div>
+    <div id="countdowns" data-module="countdown"></div>
+    <section id="main" class="main-task" data-module="main">
+      <div class="main-title">Hauptaufgabe des Tages</div>
+      <div id="main-body"></div>
+      <div id="main-status" class="status"></div>
+    </section>
+    <div id="greeting" data-module="clock"></div>
+
+    <div class="panels">
+      <section id="tasks" class="card panel" data-module="tasks" data-collapsible="tasks">
+        <header><span class="ttl">Aufgaben</span><button class="collapse" aria-label="Ein- oder ausklappen"></button></header>
+        <div class="body">
+          <form id="qa-form" hidden>
+            <input id="qa-input" type="text" placeholder="Neue Aufgabe, z. B. Zahnarzt morgen 10 Uhr p1" autocomplete="off">
+            <button type="submit" class="primary" aria-label="Hinzufügen">+</button>
+          </form>
+          <div id="qa-msg" class="status"></div>
+          <ul id="task-list"></ul>
+          <button id="task-more" class="linkbtn" hidden></button>
+          <div id="task-status" class="status"></div>
+        </div>
+      </section>
+      <section id="notes" class="card panel" data-module="notes" data-collapsible="notes">
+        <header><span class="ttl">Notiz</span><button class="collapse" aria-label="Ein- oder ausklappen"></button></header>
+        <div class="body">
+          <textarea id="note-text" rows="5" placeholder="Gedanke festhalten. Die erste Zeile wird der Titel."></textarea>
+          <div class="note-btns"><button id="note-joplin" class="primary" hidden>In Joplin speichern</button><button id="note-clear" class="linkbtn">Leeren</button></div>
+          <div id="note-hint" class="hint-text"></div>
+          <div id="note-msg" class="status"></div>
+        </div>
+      </section>
+      <section id="events" class="card panel" data-module="events" data-collapsible="events">
+        <header><span class="ttl">Termine heute</span><button class="collapse" aria-label="Ein- oder ausklappen"></button></header>
+        <div class="body">
+          <ul id="event-list"></ul>
+          <div id="event-status" class="status"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Spotify unten links -->
+  <section id="player" class="card player" data-module="player" data-collapsible="player">
+    <header><span class="ttl">Spotify</span><button class="collapse" aria-label="Ein- oder ausklappen"></button></header>
+    <div class="body">
+      <div id="pl-connect" hidden>
+        <button id="pl-connect-btn" class="primary">Mit Spotify verbinden</button>
+      </div>
+      <div id="pl-now" hidden>
+        <img id="pl-cover" alt="" referrerpolicy="no-referrer">
+        <div class="pl-text"><div id="pl-title"></div><div id="pl-artist"></div></div>
+        <div class="pl-bar"><div id="pl-bar"></div></div>
+        <div class="pl-btns">
+          <button id="pl-prev" aria-label="Zurück">⏮</button>
+          <button id="pl-playpause" aria-label="Abspielen oder pausieren">▶</button>
+          <button id="pl-next" aria-label="Weiter">⏭</button>
+        </div>
+      </div>
+      <div id="pl-idle" hidden>
+        <div class="muted">Nichts läuft gerade.</div>
+        <button id="pl-start" class="primary" hidden>Playlist starten</button>
+      </div>
+      <div id="pl-msg" class="status"></div>
+    </div>
+  </section>
+
+  <footer>
+    <span id="credit"></span>
+    <span id="update-hint" class="hint" hidden></span>
+    <span id="sync-hint" class="hint warn" hidden></span>
+    <button id="open-settings" class="gear" title="Einstellungen" aria-label="Einstellungen">⚙</button>
+  </footer>
+
+  <dialog id="stats">
+    <div class="dlg-head"><h2>Fokus-Statistik</h2><button type="button" id="stats-close" class="x" aria-label="Schließen">×</button></div>
+    <div id="stats-body"></div>
+    <div class="dlg-foot"><button type="button" id="stats-reset">Statistik löschen</button></div>
+  </dialog>
+
+  <dialog id="settings">
+    <form method="dialog" id="settings-form">
+      <div class="dlg-head">
+        <h2>Einstellungen</h2>
+        <button type="button" id="settings-close" class="x" aria-label="Schließen">×</button>
+      </div>
+      <nav id="tabs"></nav>
+      <div id="tab-body"></div>
+      <div class="dlg-foot">
+        <span id="save-msg" class="status"></span>
+        <button type="button" id="settings-cancel">Abbrechen</button>
+        <button type="submit" id="settings-save" class="primary">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="settings-core.js"></script>
+  <script src="themes.js"></script>
+  <script src="plan.js"></script>
+  <script src="sounds.js"></script>
+  <script src="vault.js"></script>
+  <script src="ical.js"></script>
+  <script src="spotify.js"></script>
+  <script src="core.js"></script>
+  <script src="clock.js"></script>
+  <script src="tasks.js"></script>
+  <script src="events.js"></script>
+  <script src="weather.js"></script>
+  <script src="bg.js"></script>
+  <script src="update.js"></script>
+  <script src="focus.js"></script>
+  <script src="player.js"></script>
+  <script src="sync.js"></script>
+  <script src="maintask.js"></script>
+  <script src="qa.js"></script>
+  <script src="countdown.js"></script>
+  <script src="notes.js"></script>
+  <script src="stats.js"></script>
+  <script src="settings-ui.js"></script>
+  <script src="shortcuts.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
