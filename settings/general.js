@@ -3,7 +3,7 @@
 BUILD.general = function (b) {
   b.append(field("Dein Name (für die Begrüßung)", text("general.name", { placeholder: "z. B. Leon" })));
   b.append(section("Elemente anzeigen"));
-  b.append(note("Eingeblendet: immer auf der Startseite. Versteckt: als Symbol am linken Rand, ein Klick blendet das Element ein und wieder aus (Esc blendet alles wieder aus). Deaktiviert: ganz weg."));
+  b.append(note("Eingeblendet: immer auf der Startseite. Versteckt: als Symbol am Bildschirmrand (Timer oben links, Spotify links, Aufgaben unten links, Notiz unten Mitte, Termine unten rechts, Wetter oben rechts, Countdowns rechts). Ein Klick blendet das Element neben dem Symbol ein und wieder aus, Esc blendet alles aus. Das Symbol erscheint, sobald das Element eingerichtet ist, z. B. ein Todoist-Token oder ein Kalender hinterlegt ist. Deaktiviert: ganz weg, auch ohne Symbol."));
   const grid = el("div", "modgrid");
   for (const [k, t] of MODULES) {
     const s = document.createElement("select");

@@ -22,14 +22,11 @@ const SHORTCUT_ACTIONS = {
     return pomoSend(pomo.running ? "pause" : "resume");
   },
   settings: () => openSettings(),
-  quickAdd: () => { peekModule("tasks", true); uncollapse("tasks"); const i = $("qa-input"); if (!$("qa-form").hidden) i.focus(); },
-  note: () => { peekModule("notes", true); uncollapse("notes"); setNoteView("edit"); $("note-text").focus(); },
+  quickAdd: () => { peekModule("tasks", true); const i = $("qa-input"); if (!$("qa-form").hidden) i.focus(); },
+  note: () => { peekModule("notes", true); setNoteView("edit"); $("note-text").focus(); },
   mainTask: () => { peekModule("main", true); const i = $("main-input"); if (i) i.focus(); },
   stats: () => showStats(),
 };
-function uncollapse(key) {
-  if (uiState.collapsed[key]) { uiState.collapsed[key] = false; store.set({ ui: uiState }); applyCollapse(); }
-}
 
 document.addEventListener("keydown", (e) => {
   if (!S || e.isComposing || e.repeat) return;

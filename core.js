@@ -86,9 +86,13 @@ function modVisible(k) { const st = modState(k); return st === "shown" || (st ==
 function applyModules() {
   for (const k of Object.keys(S.modules)) {
     const st = modState(k);
+    const pop = st === "hidden" && peek.has(k);
     $$(`[data-module="${k}"]`).forEach((n) => {
       n.classList.toggle("off", st === "off");
       n.classList.toggle("tucked", st === "hidden" && !peek.has(k));
+      // Eingeblendet über das Symbol: schwebt neben dem Symbol am Rand (dock.js)
+      n.classList.toggle("pop", pop);
+      if (pop && typeof dockPos === "function") n.dataset.pop = dockPos(k); else delete n.dataset.pop;
     });
   }
   if (typeof renderDock === "function") renderDock();
@@ -107,7 +111,6 @@ async function renderAll() {
   for (const r of renderers) {
     try { await r(S); } catch (e) { console.error("Render-Fehler", e); }
   }
-  applyCollapse();
 }
 
 /* Einstellungen ändern und speichern. Der Rückgabewert ist der gespeicherte Stand. */
@@ -119,21 +122,3 @@ async function updateSettings(mutator) {
   return S;
 }
 
-/* ---------- Einklappen ---------- */
-let uiState = { collapsed: {} };
-async function loadUi() {
-  const { ui } = await store.get("ui");
-  uiState = ui && ui.collapsed ? ui : { collapsed: {} };
-}
-function applyCollapse() {
-  $$("[data-collapsible]").forEach((n) => n.classList.toggle("collapsed", !!uiState.collapsed[n.dataset.collapsible]));
-}
-document.addEventListener("click", (e) => {
-  const b = e.target.closest(".collapse");
-  if (!b) return;
-  const host = b.closest("[data-collapsible]");
-  const key = host.dataset.collapsible;
-  uiState.collapsed[key] = !uiState.collapsed[key];
-  store.set({ ui: uiState });
-  applyCollapse();
-});

@@ -44,7 +44,7 @@ Bitte lies diesen Abschnitt, bevor du die Erweiterung benutzt.
 | Tastenkürzel | Frei belegbar, zum Beispiel F für den Fokus-Timer |
 | Eigenes Hintergrundbild | Bild vom Computer statt Unsplash |
 | Einstellungen | In Reiter aufgeteilt. Export und Import als Datei, auf Wunsch mit Passwort |
-| Ein- und Ausklappen | Jedes Element lässt sich in den Einstellungen abschalten oder auf der Startseite einklappen |
+| Ein- und Ausblenden | Jedes Element ist eingeblendet, versteckt (Symbol am Bildschirmrand, per Klick ein- und ausblenden) oder deaktiviert |
 | Tagwerk-Ordner | Optional: Einstellungen und Fokus-Statistik liegen verschlüsselt in einem Ordner auf deinem Computer. Bei Updates oder in neuen Profilen holst du sie dort wieder ab |
 | Update-Hinweis | Zeigt unten einen Hinweis, wenn es auf GitHub eine neuere Version gibt. Lässt sich abschalten |
 
@@ -107,7 +107,7 @@ Die Erweiterung ist nicht im Chrome Web Store. Du lädst sie deshalb als Ordner 
 
 ### Reiter Allgemein
 
-Dein Name für die Begrüßung. Dazu für jedes Element (Uhr, Hauptaufgabe, Countdowns, Aufgaben, Notiz, Termine, Wetter, Fokus-Timer, Spotify) eine Auswahl: **Eingeblendet** (immer da), **Versteckt** (als Symbol am linken Rand, ein Klick blendet es ein und wieder aus, Esc blendet alles wieder aus) oder **Deaktiviert** (ganz weg). Standardmäßig sind nur Uhr und Hauptaufgabe eingeblendet. Wer ein Element nur kurz nicht braucht, klappt es mit dem kleinen Pfeil in der Kopfzeile ein.
+Dein Name für die Begrüßung. Dazu für jedes Element (Uhr, Hauptaufgabe, Countdowns, Aufgaben, Notiz, Termine, Wetter, Fokus-Timer, Spotify) eine Auswahl: **Eingeblendet** (immer da), **Versteckt** oder **Deaktiviert** (ganz weg). Versteckte Elemente liegen als Symbol am Bildschirmrand: Timer oben links, Spotify links in der Mitte, Aufgaben unten links, Notiz unten in der Mitte, Termine unten rechts, Wetter oben rechts, Countdowns rechts in der Mitte. Ein Symbol erscheint, sobald das Element eingerichtet ist (zum Beispiel ein Todoist-Token oder ein Kalender hinterlegt ist). Ein Klick blendet das Element neben seinem Symbol ein und wieder aus, Esc blendet alles aus. Standardmäßig sind nur Uhr und Hauptaufgabe eingeblendet.
 
 ### Reiter Design
 
@@ -272,13 +272,13 @@ Tagwerk fragt standardmäßig **einmal am Tag** bei GitHub nach einer neueren Ve
 
 ## So benutzt du es im Alltag
 
-**Fokus starten:** Stelle im Fokus-Kasten Sessions oder Gesamtzeit ein, kontrolliere die Vorschau und klicke auf **Start**. Der Kasten wird blau (Pause grün) und zeigt Restzeit, Session und Gesamtrest. Die Zeit steht auch im Tab-Titel. Mit **Pause**, **Weiter** und **Stopp** steuerst du den Ablauf. Eingeklappt zeigt die Kopfzeile weiterhin die Restzeit. Der Timer läuft auch weiter, wenn du den Tab schließt.
+**Fokus starten:** Stelle im Fokus-Kasten Sessions oder Gesamtzeit ein, kontrolliere die Vorschau und klicke auf **Start**. Der Kasten wird blau (Pause grün) und zeigt Restzeit, Session und Gesamtrest. Die Zeit steht auch im Tab-Titel. Mit **Pause**, **Weiter** und **Stopp** steuerst du den Ablauf. Ist der Timer versteckt, steht die Restzeit neben seinem Symbol oben links. Der Timer läuft auch weiter, wenn du den Tab schließt.
 
 **Aufgaben abhaken:** Klick auf den Kreis. Die Farbe zeigt die Priorität. Hinter "weitere anzeigen" öffnet sich die komplette Liste mit eigener, dezenter Bildlaufleiste.
 
 **Statistik:** Unter dem Fokus-Kasten öffnet **Statistik** die Übersicht. Gezählt werden nur Sessions, die bis zum Ende durchgelaufen sind. Die Daten bleiben in diesem Profil.
 
-**Musik:** Siehe die Spotify-Karte (Symbol mit der Note am linken Rand).
+**Musik:** Siehe die Spotify-Karte (Symbol mit der Note links in der Mitte).
 
 ---
 
@@ -400,14 +400,14 @@ Die Erweiterung hat **keinen** Zugriff auf deine anderen Tabs, deinen Verlauf od
 |---|---|
 | `manifest.json` | Steckbrief der Erweiterung mit Name, Version und Berechtigungen |
 | `newtab.html`, `newtab.css` | Aussehen der Neuer-Tab-Seite |
-| `core.js`, `app.js` | Gemeinsame Helfer, Start, Einklappen und die zentrale Stelle für Ereignisse (Speicheränderungen, Tab wieder sichtbar, Takt, regelmäßiges Neuladen) |
+| `core.js`, `app.js` | Gemeinsame Helfer, Start, Sichtbarkeit der Elemente und die zentrale Stelle für Ereignisse (Speicheränderungen, Tab wieder sichtbar, Takt, regelmäßiges Neuladen) |
 | `clock.js`, `tasks.js`, `tasks-logic.js`, `events.js`, `weather.js`, `bg.js` | Uhr, Aufgaben (Filter- und Sortierlogik getrennt in `tasks-logic.js`), Termine, Wetter und Hintergrund |
 | `focus.js`, `plan.js` | Fokus-Kasten und die Berechnung des Plans |
 | `fm.js`, `breath.js` | Fokusmodus mit Ring-Timer und die Atempause |
 | `background.js` | Der eigentliche Timer, der auch bei geschlossenem Tab weiterläuft |
 | `sounds.js`, `offscreen.html`, `offscreen.js` | Klänge |
 | `spotify.js`, `player.js` | Spotify-Login, Steuerung, Playlists und die Spotify-Karte |
-| `dock.js`, `icons.js` | Symbolleiste am linken Rand für versteckte Elemente, Symbole als Inline-SVG |
+| `dock.js`, `icons.js` | Symbole an den Bildschirmrändern für versteckte Elemente, Symbole als Inline-SVG |
 | `themes.js` | Farbthemen, Schriften und Stil-Vorlagen |
 | `settings-core.js` | Aufbau, Prüfung und Umwandlung der Einstellungen |
 | `settings-ui.js`, `settings/` | Einstellungsdialog: Bausteine und Dialog in `settings-ui.js`, die Reiter in `settings/look.js` (Design, Hintergrund), `general.js` (Allgemein, Tastenkürzel, Daten), `time.js` (Uhr, Fokus, Countdown) und `sources.js` (Aufgaben, Kalender, Wetter, Musik, Notizen) |

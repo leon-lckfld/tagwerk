@@ -15,11 +15,11 @@
   <div id="layout">
   <aside id="side-l" class="side">
   <!-- Fokus-Timer -->
-  <section id="focus" class="card focus" data-module="focus" data-collapsible="focus">
+  <section id="focus" class="card focus" data-module="focus">
     <header>
       <span class="ttl">Fokus</span>
       <span id="focus-mini" class="mini"></span>
-      <button class="collapse" title="Ein- oder ausklappen" aria-label="Ein- oder ausklappen"></button>
+      
     </header>
     <div class="body">
       <div id="focus-idle"></div>
@@ -44,8 +44,8 @@
   </section>
 
   <!-- Spotify: läuft gerade, Steuerung und deine Playlists -->
-  <section id="music" class="card music" data-module="player" data-collapsible="music">
-    <header><span class="ttl">Spotify</span><button class="collapse" aria-label="Ein- oder ausklappen"></button></header>
+  <section id="music" class="card music" data-module="player">
+    <header><span class="ttl">Spotify</span></header>
     <div class="body">
       <div id="mu-now" class="mu-now" hidden>
         <img id="mu-cover" alt="" referrerpolicy="no-referrer">
@@ -84,6 +84,7 @@
       <div id="clock"></div>
       <div id="date"></div>
       <div id="worldclocks"></div>
+      <div id="greeting"></div>
     </div>
     <div id="countdowns" data-module="countdown"></div>
     <section id="main" class="main-task" data-module="main">
@@ -91,11 +92,10 @@
       <div id="main-body"></div>
       <div id="main-status" class="status"></div>
     </section>
-    <div id="greeting" data-module="clock"></div>
 
     <div class="panels">
-      <section id="tasks" class="card panel" data-module="tasks" data-collapsible="tasks">
-        <header><span class="ttl">Aufgaben</span><button class="collapse" aria-label="Ein- oder ausklappen"></button></header>
+      <section id="tasks" class="card panel" data-module="tasks">
+        <header><span class="ttl">Aufgaben</span></header>
         <div class="body">
           <form id="qa-form" hidden>
             <input id="qa-input" type="text" placeholder="Neue Aufgabe, z. B. Zahnarzt morgen 10 Uhr p1" autocomplete="off">
@@ -107,8 +107,8 @@
           <div id="task-status" class="status"></div>
         </div>
       </section>
-      <section id="notes" class="card panel" data-module="notes" data-collapsible="notes">
-        <header><span class="ttl">Notiz</span><button class="collapse" aria-label="Ein- oder ausklappen"></button></header>
+      <section id="notes" class="card panel" data-module="notes">
+        <header><span class="ttl">Notiz</span></header>
         <div class="body">
           <div class="seg note-seg"><button type="button" id="note-tab-edit" class="on">Schreiben</button><button type="button" id="note-tab-preview">Vorschau</button></div>
           <textarea id="note-text" rows="5" placeholder="Gedanke festhalten. Markdown geht: # Titel, **fett**, - Liste, [ ] Aufgabe. Die erste Zeile wird der Titel."></textarea>
@@ -118,8 +118,8 @@
           <div id="note-msg" class="status"></div>
         </div>
       </section>
-      <section id="events" class="card panel" data-module="events" data-collapsible="events">
-        <header><span class="ttl">Termine heute</span><button class="collapse" aria-label="Ein- oder ausklappen"></button></header>
+      <section id="events" class="card panel" data-module="events">
+        <header><span class="ttl">Termine heute</span></header>
         <div class="body">
           <ul id="event-list"></ul>
           <div id="event-status" class="status"></div>
@@ -129,8 +129,8 @@
   </main>
 
   <!-- Wetter: Orte nebeneinander. Auf sehr breiten Bildschirmen oben rechts, sonst als Leiste über der Uhr -->
-  <section id="weather" class="card weather" data-module="weather" data-collapsible="weather" hidden>
-    <header><span class="ttl">Wetter</span><button class="collapse" aria-label="Ein- oder ausklappen"></button></header>
+  <section id="weather" class="card weather" data-module="weather" hidden>
+    <header><span class="ttl">Wetter</span></header>
     <div class="body"><div id="weather-cards"></div></div>
   </section>
   </div>

@@ -2,7 +2,9 @@
 
 ## 0.9.0
 - Die Seite scrollt nicht mehr. Was nicht passt, scrollt innerhalb seiner Karte, auch im Fokusmodus
-- Elemente lassen sich verstecken: Sie liegen dann als Symbol am linken Bildschirmrand und werden per Klick ein- und ausgeblendet (Esc blendet alles aus). In den Einstellungen wählst du je Element Eingeblendet, Versteckt oder Deaktiviert. Standardmäßig sind nur Uhr und Hauptaufgabe eingeblendet
+- Elemente lassen sich verstecken: Sie liegen dann als Symbol an ihrem festen Platz am Bildschirmrand (Timer oben links, Spotify links, Aufgaben unten links, Notiz unten Mitte, Termine unten rechts, Wetter oben rechts, Countdowns rechts) und erscheinen per Klick direkt daneben (Esc blendet alles aus). Ein Symbol gibt es, sobald das Element eingerichtet ist. In den Einstellungen wählst du je Element Eingeblendet, Versteckt oder Deaktiviert. Standardmäßig sind nur Uhr und Hauptaufgabe eingeblendet
+- Einklappen entfällt, Ein- und Ausblenden übernimmt die Symbolleiste
+- Begrüßung steht jetzt unter der Uhr und wechselt je nach Tageszeit (Moin, Mahlzeit, Schönen Nachmittag, Noch wach? …). Dabei behoben: Die Stunde wurde falsch gelesen, deshalb hieß es bisher immer „Guten Abend“
 - Spotify als Karte mit deinen Playlists zum Antippen, Zufallswiedergabe und Fokus-Playlist per Zielscheiben-Symbol. Ohne aktives Gerät nimmt Tagwerk das erste verfügbare. Für die Playlists einmal neu verbinden
 - Feste Erweiterungs-ID: Die Spotify-Redirect-URI bleibt bei Updates gleich (einmalig nach dem Update auf 0.9 neu eintragen)
 - Knöpfe mit Symbolen statt Text (Timer, Spotify, Fokusmodus, Statistik, Freedom, Atempause)
