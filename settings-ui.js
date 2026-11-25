@@ -111,8 +111,12 @@ const tzList = () => { try { return Intl.supportedValuesOf("timeZone"); } catch 
 const BUILD = {};
 
 /* ---------- Dialog ---------- */
+/* Zeichnet den Reiter neu. Bleibt man im selben Reiter (z. B. nach einem Klick auf ein Farbthema),
+   bleibt auch die Scrollposition erhalten. Nur beim Reiterwechsel und beim Öffnen geht es nach oben. */
+let drawnTab = null;
 function draw() {
   const nav = $("tabs"), body = $("tab-body");
+  const keep = drawnTab === curTab ? body.scrollTop : 0;
   nav.innerHTML = "";
   for (const [k, t] of TABS) {
     const b = el("button", k === curTab ? "on" : "", t);
@@ -122,13 +126,15 @@ function draw() {
   }
   body.innerHTML = "";
   BUILD[curTab](body);
-  body.scrollTop = 0;
+  body.scrollTop = keep;
+  drawnTab = curTab;
 }
 
 async function openSettings() {
   D = await loadSettings();
   D0 = structuredClone(D);
   $("save-msg").textContent = "";
+  drawnTab = null;
   draw();
   $("settings").showModal();
 }

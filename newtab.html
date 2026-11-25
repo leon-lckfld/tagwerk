@@ -28,30 +28,55 @@
         <div id="focus-time" class="f-time">00:00</div>
         <div id="focus-total" class="f-total"></div>
         <div class="f-btns">
-          <button id="focus-pp">Pause</button>
-          <button id="focus-skip" title="Zum nächsten Schritt springen">Nächste</button>
-          <button id="focus-stop" title="Abbrechen">Stopp</button>
+          <button id="focus-pp" data-icon="pause" title="Pause"></button>
+          <button id="focus-skip" data-icon="next" title="Zum nächsten Schritt springen"></button>
+          <button id="focus-stop" data-icon="stop" title="Abbrechen"></button>
         </div>
       </div>
-      <button id="focus-expand" class="linkbtn" hidden>Fokusmodus öffnen</button>
-      <button id="focus-stats" class="linkbtn">Statistik</button>
-      <button id="focus-breath" class="linkbtn" hidden>Atempause</button>
-      <button id="pl-start" class="linkbtn" hidden>♪ Spotify-Playlist starten</button>
-      <a id="freedom" class="freedom" target="_blank" rel="noopener" hidden>Freedom öffnen</a>
+      <div class="f-tools">
+        <button id="focus-expand" class="ibtn" data-icon="expand" title="Fokusmodus öffnen" hidden></button>
+        <button id="focus-stats" class="ibtn" data-icon="stats" title="Statistik"></button>
+        <button id="focus-breath" class="ibtn" data-icon="breath" title="Atempause" hidden></button>
+        <button id="pl-start" class="ibtn" data-icon="music" title="Spotify-Playlist starten" hidden></button>
+        <a id="freedom" class="ibtn" target="_blank" rel="noopener" data-icon="shield" title="Freedom öffnen" hidden></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Spotify: läuft gerade, Steuerung und deine Playlists -->
+  <section id="music" class="card music" data-module="player" data-collapsible="music">
+    <header><span class="ttl">Spotify</span><button class="collapse" aria-label="Ein- oder ausklappen"></button></header>
+    <div class="body">
+      <div id="mu-now" class="mu-now" hidden>
+        <img id="mu-cover" alt="" referrerpolicy="no-referrer">
+        <div class="mu-text"><div id="mu-title"></div><div id="mu-artist"></div></div>
+        <div class="mu-bar"><div id="mu-bar"></div></div>
+        <div class="mu-btns">
+          <button id="mu-shuffle" class="ibtn sm" data-icon="shuffle" title="Zufällige Reihenfolge"></button>
+          <button id="mu-prev" class="ibtn" data-icon="prev" title="Zurück"></button>
+          <button id="mu-pp" class="ibtn big" data-icon="play" title="Abspielen"></button>
+          <button id="mu-next" class="ibtn" data-icon="next" title="Weiter"></button>
+          <span class="sm-spacer"></span>
+        </div>
+      </div>
+      <div id="mu-idle" class="mu-idle" hidden></div>
+      <div id="mu-head" class="mu-head" hidden><span>Deine Playlists</span><button id="mu-refresh" class="ibtn sm" data-icon="refresh" title="Playlists neu laden"></button></div>
+      <ul id="mu-lists" class="mu-lists"></ul>
+      <div id="mu-msg" class="status"></div>
     </div>
   </section>
   </aside>
 
   <!-- Mitte -->
   <main>
-    <!-- Spotify: nur sichtbar, während etwas läuft -->
-    <div id="player" class="nowplaying" data-module="player" hidden>
+    <!-- Spotify-Leiste im Fokusmodus: nur sichtbar, während etwas läuft -->
+    <div id="player" class="nowplaying" hidden>
       <img id="pl-cover" alt="" referrerpolicy="no-referrer">
       <div class="pl-text"><div id="pl-title"></div><div id="pl-artist"></div></div>
       <div class="pl-btns">
-        <button id="pl-prev" aria-label="Zurück" title="Zurück">⏮</button>
-        <button id="pl-playpause" aria-label="Abspielen oder pausieren" title="Abspielen oder pausieren">⏸</button>
-        <button id="pl-next" aria-label="Weiter" title="Weiter">⏭</button>
+        <button id="pl-prev" data-icon="prev" title="Zurück"></button>
+        <button id="pl-playpause" data-icon="pause" title="Pausieren"></button>
+        <button id="pl-next" data-icon="next" title="Weiter"></button>
       </div>
       <div class="pl-bar"><div id="pl-bar"></div></div>
     </div>
@@ -88,7 +113,7 @@
           <div class="seg note-seg"><button type="button" id="note-tab-edit" class="on">Schreiben</button><button type="button" id="note-tab-preview">Vorschau</button></div>
           <textarea id="note-text" rows="5" placeholder="Gedanke festhalten. Markdown geht: # Titel, **fett**, - Liste, [ ] Aufgabe. Die erste Zeile wird der Titel."></textarea>
           <div id="note-preview" class="md" tabindex="-1" hidden></div>
-          <div class="note-btns"><button id="note-joplin" class="primary" hidden>Joplin</button><button id="note-obsidian" class="primary" hidden>Obsidian</button><button id="note-clear" class="linkbtn">Leeren</button></div>
+          <div class="note-btns"><button id="note-joplin" class="primary" hidden>Joplin</button><button id="note-obsidian" class="primary" hidden>Obsidian</button><button id="note-clear" class="ibtn sm" data-icon="trash" title="Notiz leeren"></button></div>
           <div id="note-hint" class="hint-text"></div>
           <div id="note-msg" class="status"></div>
         </div>
@@ -110,9 +135,12 @@
   </section>
   </div>
 
+  <!-- Symbole am Rand für versteckte Elemente (dock.js) -->
+  <nav id="dock" class="dock" aria-label="Versteckte Elemente" hidden></nav>
+
   <!-- Fokusmodus -->
   <div id="fm" hidden>
-    <button id="fm-min" class="fm-min" title="Zurück zur normalen Seite">Verkleinern</button>
+    <button id="fm-min" class="fm-min ibtn" data-icon="shrink" title="Verkleinern, zurück zur normalen Seite"></button>
     <aside id="fm-side">
       <div class="card fm-card"><div class="fm-h">Heute geschafft</div><div id="fm-daybody"></div></div>
       <div id="fm-ev" class="card fm-card" hidden></div>
@@ -128,13 +156,13 @@
       </div>
       <div id="fm-total" class="fm-total"></div>
       <div class="f-btns fm-btns">
-        <button id="fm-pp">Pause</button>
-        <button id="fm-skip" title="Zum nächsten Schritt springen">Nächste</button>
-        <button id="fm-stop" title="Abbrechen">Stopp</button>
-        <button id="fm-breath" hidden>Atempause</button>
+        <button id="fm-pp" data-icon="pause" title="Pause"></button>
+        <button id="fm-skip" data-icon="next" title="Zum nächsten Schritt springen"></button>
+        <button id="fm-stop" data-icon="stop" title="Abbrechen"></button>
+        <button id="fm-breath" data-icon="breath" title="Atempause" hidden></button>
+        <button id="fm-plstart" data-icon="music" title="Spotify-Playlist starten" hidden></button>
       </div>
       <div id="fm-task" class="fm-task"></div>
-      <button id="fm-plstart" class="linkbtn" hidden>♪ Spotify-Playlist starten</button>
     </div>
   </div>
 
@@ -167,7 +195,7 @@
     <span id="pl-msg" class="hint warn" hidden></span>
     <span id="update-hint" class="hint" hidden></span>
     <span id="sync-hint" class="hint warn" hidden></span>
-    <button id="open-settings" class="gear" title="Einstellungen" aria-label="Einstellungen">⚙</button>
+    <button id="open-settings" class="gear" data-icon="gear" title="Einstellungen"></button>
   </footer>
 
   <dialog id="stats">
@@ -193,6 +221,7 @@
   </dialog>
 
   <script src="settings-core.js"></script>
+  <script src="icons.js"></script>
   <script src="themes.js"></script>
   <script src="plan.js"></script>
   <script src="sounds.js"></script>
@@ -200,6 +229,7 @@
   <script src="ical.js"></script>
   <script src="spotify.js"></script>
   <script src="core.js"></script>
+  <script src="dock.js"></script>
   <script src="clock.js"></script>
   <script src="tasks-logic.js"></script>
   <script src="tasks.js"></script>

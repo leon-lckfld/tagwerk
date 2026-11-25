@@ -18,6 +18,9 @@ const DEFAULT_SETTINGS = {
   meta: { updatedAt: 0 },
   general: { name: "", updateCheck: true },
   modules: { clock: true, main: true, tasks: true, events: true, weather: true, focus: true, player: true, notes: true, countdown: true },
+  // Eingeschaltete Elemente sind entweder immer eingeblendet ("shown") oder hinter einem Symbol am Rand versteckt ("hidden").
+  // Ausgeschaltet bleibt modules.<id> = false, damit ältere Versionen die Auswahl weiter verstehen.
+  dock: { clock: "shown", main: "shown", tasks: "hidden", events: "hidden", weather: "hidden", focus: "hidden", player: "hidden", notes: "hidden", countdown: "hidden" },
   clock: { tz: "", hour24: true, seconds: false, date: true, world: [] },
   background: { mode: "unsplash", color: "#ffffff", unsplashKey: "", query: "" },
   tasks: {
@@ -39,7 +42,7 @@ const DEFAULT_SETTINGS = {
     focusMode: true, breathing: "off", lockTask: true,
   },
   appearance: { theme: "dark", font: "theme", custom: { bg1: "#1b2230", bg2: "#2b3a55", fg: "#ffffff", accent: "#7cc4ff", tone: "dark" } },
-  music: { clientId: "", playlist: "", playOnFocus: true, pauseOnBreak: true, shuffle: false },
+  music: { clientId: "", playlist: "", playlistName: "", playOnFocus: true, pauseOnBreak: true, shuffle: false },
 };
 
 const THEME_IDS = ["dark", "light", "hacker", "cleangirl", "football", "minimal", "ocean", "sunset", "custom"];
@@ -66,7 +69,7 @@ function sanitizeSettings(raw) {
   const sec = (k) => (_isObj(r[k]) ? r[k] : {});
   const meta = sec("meta"), g = sec("general"), m = sec("modules"), c = sec("clock"), b = sec("background"),
     t = sec("tasks"), cal = sec("calendar"), w = sec("weather"), f = sec("focus"), mu = sec("music"),
-    cd = sec("countdown"), jp = sec("joplin"), sc = sec("shortcuts"), nt = sec("notes"), ap = sec("appearance"), cu = _isObj(ap.custom) ? ap.custom : {};
+    cd = sec("countdown"), dk = sec("dock"), jp = sec("joplin"), sc = sec("shortcuts"), nt = sec("notes"), ap = sec("appearance"), cu = _isObj(ap.custom) ? ap.custom : {};
   const _hex = (v, d) => (typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v) ? v.toLowerCase() : d);
 
   const uniq = (list) => Array.from(new Set(list));
@@ -75,6 +78,7 @@ function sanitizeSettings(raw) {
     meta: { updatedAt: _num(meta.updatedAt, 0, 9e15, 0) },
     general: { name: _str(g.name, D.general.name, 60), updateCheck: _bool(g.updateCheck, D.general.updateCheck) },
     modules: Object.fromEntries(Object.keys(D.modules).map((k) => [k, _bool(m[k], D.modules[k])])),
+    dock: Object.fromEntries(Object.keys(D.dock).map((k) => [k, _enum(dk[k], ["shown", "hidden"], D.dock[k])])),
     clock: {
       tz: _str(c.tz, "", 64),
       hour24: _bool(c.hour24, D.clock.hour24),
@@ -167,6 +171,7 @@ function sanitizeSettings(raw) {
     music: {
       clientId: _str(mu.clientId, "", 100),
       playlist: _str(mu.playlist, "", 300),
+      playlistName: _str(mu.playlistName, "", 120),
       playOnFocus: _bool(mu.playOnFocus, D.music.playOnFocus),
       pauseOnBreak: _bool(mu.pauseOnBreak, D.music.pauseOnBreak),
       shuffle: _bool(mu.shuffle, D.music.shuffle),

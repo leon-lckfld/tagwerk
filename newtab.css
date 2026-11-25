@@ -24,17 +24,18 @@
 }
 * { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: var(--tint3) transparent; }
 ::-webkit-scrollbar { width: 8px; } ::-webkit-scrollbar-thumb { background: var(--tint3); border-radius: 8px; } ::-webkit-scrollbar-track { background: transparent; }
-html { height: 100%; }
+/* Die Seite selbst scrollt nie. Was nicht passt, scrollt innerhalb seiner Karte. */
+html { height: 100%; overflow: hidden; }
 body {
-  margin: 0; min-height: 100%; display: grid; grid-template-rows: 1fr auto;
-  color: var(--fg); background: var(--bg); background-attachment: fixed; font-family: var(--font); overflow-x: hidden; overflow-y: auto;
+  margin: 0; height: 100vh; display: grid; grid-template-rows: minmax(0, 1fr) auto; overflow: hidden;
+  color: var(--fg); background: var(--bg); background-attachment: fixed; font-family: var(--font);
 }
 button, input, select, textarea { font-family: inherit; }
 button { font: inherit; color: inherit; cursor: pointer; }
 a { color: var(--accent); }
 #bg { position: fixed; inset: 0; background-size: cover; background-position: center; z-index: 0; }
 #shade { position: fixed; inset: 0; background: var(--shade); z-index: 0; }
-.off { display: none !important; }
+.off, .tucked { display: none !important; }
 [hidden] { display: none !important; }
 
 .muted { color: var(--muted); font-size: .85rem; margin-bottom: 8px; }
@@ -55,21 +56,31 @@ button.primary:hover { filter: brightness(1.08); }
    im Fokusmodus über der Abdeckung liegen kann. Breit (ab 1900 px): Fokus links, Mitte, Wetter rechts.
    Mittel: Wetter als Leiste über der Uhr. Schmal: alles untereinander (siehe Abschnitt 16). */
 #layout {
-  --side: 0px; position: relative; display: grid; column-gap: 18px; min-height: calc(100vh - 50px);
+  --side: 0px; position: relative; display: grid; column-gap: 18px; height: 100%; min-height: 0; overflow: hidden;
   grid-template-columns: minmax(var(--side), 1fr) minmax(0, 980px) minmax(var(--side), 1fr);
-  grid-template-rows: auto 1fr; grid-template-areas: "l w ." "l m ."; align-items: start; padding: 14px 14px 0;
+  grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "l w ." "l m ."; align-items: start; padding: 14px 14px 0;
 }
-#layout:has(> #side-l > .card:not(.off):not([hidden])) { --side: 272px; }
+body.has-dock #layout { padding-left: 72px; }
+#layout:has(> #side-l > .card:not(.off):not(.tucked):not([hidden])) { --side: 272px; }
 .side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-#side-l { grid-area: l; align-items: flex-start; }
-#side-l:not(:has(> .card:not(.off):not([hidden]))) { visibility: hidden; }
+#side-l { grid-area: l; align-items: flex-start; align-self: stretch; min-height: 0; overflow: hidden; padding-bottom: 14px; }
+#side-l > .card { flex: none; }
+#side-l > .music { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
+#side-l > .music > .body { min-height: 0; display: flex; flex-direction: column; }
+#side-l > .music > .body > * { flex: none; }
+#side-l > .music > .body > .mu-lists { flex: 0 1 auto; min-height: 96px; }
+#side-l:not(:has(> .card:not(.off):not(.tucked):not([hidden]))) { visibility: hidden; }
 #layout > .weather { grid-area: w; justify-self: center; margin-bottom: 6px; }
 #layout > main {
-  grid-area: m; align-self: stretch; min-width: 0;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 6px 0 20px;
+  grid-area: m; align-self: stretch; min-width: 0; min-height: 0; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 14px; padding: 6px 0 14px;
 }
+#layout > main > * { flex: none; }
+/* Karten in der Mitte werden höchstens so hoch wie der freie Platz, ihr Inhalt scrollt dann innen */
+#layout > main > .panels { flex: 0 1 auto; min-height: 0; }
 .panels { display: flex; gap: 16px; align-items: flex-start; justify-content: center; flex-wrap: wrap; width: 100%; }
-.panel { flex: 1 1 290px; min-width: 0; max-width: 520px; }
+.panel { flex: 1 1 290px; min-width: 0; max-width: 520px; max-height: 100%; display: flex; flex-direction: column; }
+.panel > .body { min-height: 0; overflow-y: auto; }
 
 /* ===== 4 Karten ===== */
 .card { background: var(--glass); border: 1px solid var(--glass-b); border-radius: var(--radius); backdrop-filter: blur(var(--blur)); -webkit-backdrop-filter: blur(var(--blur)); box-shadow: var(--shadow); }
@@ -102,9 +113,45 @@ button.primary:hover { filter: brightness(1.08); }
 .f-time { font-size: 3.2rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .f-total { font-size: .8rem; opacity: .85; margin-bottom: 10px; }
 .f-btns { display: flex; gap: 6px; }
-.f-btns button { flex: 1; padding: 7px; border: 1px solid rgba(255,255,255,.4); border-radius: 9px; background: rgba(255,255,255,.14); }
+.f-btns button { flex: 1; display: inline-flex; align-items: center; justify-content: center; padding: 7px; min-height: 36px; border: 1px solid rgba(255,255,255,.4); border-radius: 9px; background: rgba(255,255,255,.14); }
 .f-btns button:hover { background: rgba(255,255,255,.28); }
-.freedom { display: block; margin-top: 10px; font-size: .8rem; }
+.f-btns .ico { width: 18px; height: 18px; }
+.f-tools { display: flex; gap: 4px; margin-top: 10px; }
+.f-tools:not(:has(> :not([hidden]))) { display: none; }
+.focus.active .f-tools .ibtn { color: rgba(255,255,255,.9); }
+.f-go { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.f-go .ico { width: 16px; height: 16px; }
+
+/* Knöpfe nur mit Symbol */
+.ico { width: 18px; height: 18px; flex: none; display: block; }
+.ibtn { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 9px; background: none; color: var(--muted); text-decoration: none; cursor: pointer; }
+.ibtn:hover { background: var(--tint2); color: var(--fg); }
+.ibtn.on, .ibtn[aria-pressed="true"] { color: var(--accent); }
+.ibtn.sm { width: 28px; height: 28px; } .ibtn.sm .ico { width: 15px; height: 15px; }
+.ibtn.big { width: 42px; height: 42px; border-radius: 50%; background: var(--accent); color: var(--on-accent); }
+.ibtn.big:hover { filter: brightness(1.08); background: var(--accent); color: var(--on-accent); }
+.ibtn:focus-visible, .f-btns button:focus-visible, .dock-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button.primary.icon-only { display: inline-flex; align-items: center; justify-content: center; }
+
+/* ===== 5b Symbolleiste am linken Rand (versteckte Elemente) ===== */
+.dock {
+  position: fixed; left: 10px; top: 50%; transform: translateY(-50%); z-index: 7;
+  display: flex; flex-direction: column; gap: 4px; padding: 6px;
+  background: var(--glass); border: 1px solid var(--glass-b); border-radius: 16px;
+  backdrop-filter: blur(var(--blur)); -webkit-backdrop-filter: blur(var(--blur)); box-shadow: var(--shadow);
+}
+.dock-btn { position: relative; width: 40px; height: 40px; border-radius: 11px; color: var(--muted); }
+.dock-btn .ico { width: 20px; height: 20px; }
+.dock-btn.on { background: var(--tint2); color: var(--fg); }
+.dock-btn.on::before { content: ""; position: absolute; left: -6px; top: 10px; bottom: 10px; width: 3px; border-radius: 3px; background: var(--accent); }
+.dock-btn .badge:empty { display: none; }
+.dock-btn .badge {
+  position: absolute; left: calc(100% + 8px); top: 50%; transform: translateY(-50%); white-space: nowrap;
+  padding: 3px 8px; border-radius: 999px; font-size: .75rem; font-weight: 600; font-variant-numeric: tabular-nums;
+  background: var(--focus); color: #fff; box-shadow: var(--shadow); pointer-events: none;
+}
+.dock-btn.live:not(:has(.badge:not(:empty)))::after { content: ""; position: absolute; right: 6px; top: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--break); }
+body.fm-open .dock { display: none; }
 
 /* ===== 6 Wetter: Orte nebeneinander, kompakt, bricht bei wenig Platz um ===== */
 .weather { width: fit-content; max-width: 100%; }
@@ -162,10 +209,43 @@ button.primary:hover { filter: brightness(1.08); }
 .pl-text div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #pl-title { font-size: .9rem; font-weight: 600; } #pl-artist { font-size: .78rem; color: var(--muted); }
 .nowplaying .pl-btns { grid-column: 3; grid-row: 1 / 3; display: flex; gap: 2px; }
-.pl-btns button { background: none; border: 0; font-size: 1rem; width: 32px; height: 32px; border-radius: 50%; }
+.pl-btns button { display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; width: 32px; height: 32px; border-radius: 50%; }
 .pl-btns button:hover { background: var(--tint2); }
+.pl-btns .ico { width: 16px; height: 16px; }
 .pl-bar { grid-column: 2; grid-row: 2; height: 3px; background: var(--tint2); border-radius: 3px; overflow: hidden; }
 #pl-bar { height: 100%; background: var(--accent); width: 0; }
+/* Die Leiste gibt es nur im Fokusmodus, sonst übernimmt die Spotify-Karte */
+body:not(.fm-open) #player { display: none !important; }
+
+/* Spotify-Karte: läuft gerade, Steuerung, Playlists als Kacheln */
+.music { width: 260px; max-width: 100%; }
+.mu-now { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 4px 12px; align-items: center; margin-bottom: 10px; }
+#mu-cover { grid-row: 1 / 3; width: 56px; height: 56px; border-radius: 8px; object-fit: cover; background: var(--tint); }
+.mu-now:has(#mu-cover[hidden]) { grid-template-columns: minmax(0, 1fr); }
+.mu-text { min-width: 0; line-height: 1.25; }
+.mu-text div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#mu-title { font-weight: 600; font-size: .92rem; } #mu-artist { font-size: .8rem; color: var(--muted); }
+.mu-bar { height: 3px; background: var(--tint2); border-radius: 3px; overflow: hidden; align-self: start; }
+#mu-bar { height: 100%; width: 0; background: var(--accent); transition: width .5s linear; }
+.mu-btns { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 6px; }
+.mu-btns .sm-spacer { width: 28px; }
+.mu-idle { font-size: .85rem; color: var(--muted); margin-bottom: 8px; }
+.mu-idle .linkbtn { display: block; }
+.mu-head { display: flex; align-items: center; justify-content: space-between; font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 2px 0 6px; }
+.mu-lists { list-style: none; margin: 0; padding: 0 4px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 8px; overflow-y: auto; min-height: 0; max-height: 330px; }
+.mu-lists li { position: relative; min-width: 0; }
+.mu-lists li.mu-empty { grid-column: 1 / -1; font-size: .85rem; color: var(--muted); }
+.mu-pl { display: flex; flex-direction: column; gap: 4px; width: 100%; padding: 0; border: 0; background: none; text-align: left; }
+.mu-art { display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: var(--tint2); color: var(--muted); transition: transform .12s; }
+.mu-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mu-pl:hover .mu-art { transform: scale(1.04); }
+.mu-name { font-size: .72rem; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.mu-lists li.playing .mu-art { outline: 2px solid var(--break); outline-offset: 1px; }
+.mu-lists li.playing .mu-name { color: var(--fg); font-weight: 600; }
+.mu-pin { position: absolute; top: 3px; right: 3px; background: rgba(0,0,0,.55); color: #fff; opacity: 0; }
+.mu-pin:hover { background: rgba(0,0,0,.75); color: #fff; }
+.mu-lists li:hover .mu-pin, .mu-pin:focus-visible, .mu-lists li.focus .mu-pin { opacity: 1; }
+.mu-lists li.focus .mu-pin { color: #ffd166; }
 
 /* ===== 9 Aufgaben mit Schnelleingabe und Stern ===== */
 #task-list, #event-list { list-style: none; margin: 0; padding: 0; }
@@ -210,9 +290,11 @@ li:hover .star, .star.on { opacity: 1; } .star.on { color: #ffd166; } .star:hove
 /* ===== 11 Termine ===== */
 #event-list li { display: flex; gap: 12px; padding: 7px 0 7px 10px; border-left: 3px solid var(--cal, var(--accent)); margin-bottom: 6px; background: var(--tint); border-radius: 0 8px 8px 0; }
 #event-list li.past { opacity: .5; }
-#event-list .when { flex: none; width: 100px; font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-#event-list .what { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
-#event-list .ev-title { font-weight: 500; overflow-wrap: anywhere; }
+#event-list .when { flex: none; width: 92px; font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+/* flex: 1 und min-width: 0, damit lange Links und Beschreibungen umbrechen statt aus der Karte zu ragen */
+#event-list .what { flex: 1 1 0; display: flex; flex-direction: column; min-width: 0; gap: 2px; padding-right: 8px; overflow-wrap: anywhere; word-break: break-word; }
+#event-list .what > * { min-width: 0; max-width: 100%; }
+#event-list .ev-title { font-weight: 500; }
 #event-list .ev-loc, #event-list .ev-desc, #event-list .ev-meta { font-size: .78rem; color: var(--muted); }
 #event-list .ev-meta { display: flex; gap: 10px; }
 #event-list li.ev-compact { padding: 3px 0 3px 10px; margin-bottom: 3px; align-items: baseline; }
@@ -225,28 +307,34 @@ footer a { color: var(--muted); }
 .hint a { color: var(--accent); }
 .hint-x { background: none; border: 0; margin-left: 6px; color: var(--muted); }
 #sync-hint { cursor: pointer; }
-.gear { background: var(--glass); border: 1px solid var(--glass-b); width: 32px; height: 32px; border-radius: 50%; font-size: 1.05rem; }
+.gear { display: inline-flex; align-items: center; justify-content: center; background: var(--glass); border: 1px solid var(--glass-b); width: 32px; height: 32px; border-radius: 50%; padding: 0; }
+.gear .ico { width: 17px; height: 17px; }
 .gear:hover { background: var(--tint2); }
 
 /* ===== 13 Fokusmodus ===== */
-#fm { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: rgba(8,10,16,.86); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(10px); overflow-y: auto; padding: 30px 20px 90px; }
+/* Kein Scrollen: Ring und Aufgabenliste passen sich der Fensterhöhe an, die Liste scrollt notfalls innen.
+   "safe center" verhindert, dass oben etwas abgeschnitten wird, wenn es doch knapp wird. */
+#fm { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: rgba(8,10,16,.86); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(10px); overflow: hidden; padding: 24px 20px 84px; }
 body.fm-open .focus, body.fm-open footer, body.fm-open .weather { display: none; }
 body.fm-open .nowplaying { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 25; }
-.fm-min { position: fixed; top: 14px; left: 14px; padding: 7px 14px; border-radius: 9px; border: 1px solid var(--glass-b); background: var(--glass); }
+.fm-min { position: fixed; top: 14px; left: 14px; width: 40px; height: 40px; border: 1px solid var(--glass-b); background: var(--glass); color: var(--fg); }
 .fm-min:hover { background: var(--tint2); }
-.fm-center { display: flex; flex-direction: column; align-items: center; gap: 10px; width: min(520px, 100%); }
+.fm-center { display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 10px; width: min(520px, 100%); max-height: 100%; min-height: 0; }
+.fm-center > * { flex: none; }
 .fm-label { font-size: 1rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.fm-ring { position: relative; width: min(320px, 70vw); aspect-ratio: 1; }
+.fm-ring { position: relative; width: min(320px, 70vw, 36vh); aspect-ratio: 1; }
 .fm-ring svg { width: 100%; height: 100%; }
 .fm-ring circle { fill: none; stroke-width: 8; }
 .fm-ring .trk { stroke: var(--tint2); }
 .fm-ring .arc { stroke: var(--focus); stroke-linecap: round; stroke-dasharray: 929.9; transition: stroke-dashoffset .5s linear, stroke .3s; }
 #fm.is-break .arc { stroke: var(--break); }
 #fm.paused .arc { opacity: .5; }
-.fm-time { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: clamp(3rem, 9vw, 4.6rem); font-weight: 700; font-variant-numeric: tabular-nums; text-shadow: var(--glow, 0 2px 18px rgba(0,0,0,.35)); }
+.fm-time { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: clamp(2.2rem, min(9vw, 8vh), 4.6rem); font-weight: 700; font-variant-numeric: tabular-nums; text-shadow: var(--glow, 0 2px 18px rgba(0,0,0,.35)); }
 .fm-total { font-size: .85rem; color: var(--muted); }
 .fm-btns { width: 100%; max-width: 360px; }
-.fm-task { width: 100%; text-align: center; margin-top: 14px; }
+.fm-btns button { flex: 1 1 0; }
+.fm-btns .ico { width: 20px; height: 20px; }
+.fm-center > .fm-task { flex: 0 1 auto; min-height: 0; overflow-y: auto; width: 100%; text-align: center; margin-top: 8px; padding: 2px 4px; }
 .fm-task .main-row { margin-top: 6px; }
 .fm-task .main-form { margin-top: 8px; }
 .fm-h { font-size: .72rem; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin-bottom: 4px; }
@@ -321,6 +409,11 @@ input[type="file"] { color: var(--muted); font-size: .85rem; }
 #settings button.danger { border-color: var(--danger); color: #ff9b9b; }
 
 /* Einstellungen: Design (Vorlagen, Farbthemen, eigene Farben) */
+.modgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 6px 22px; margin-bottom: 8px; }
+.modrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 3px 0; }
+.modname { display: flex; align-items: center; gap: 9px; font-size: .9rem; }
+.modname .ico { width: 17px; height: 17px; color: var(--muted); }
+#settings .modrow select { width: 150px; flex: none; }
 .persona { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--glass-b); margin-bottom: 8px; background: var(--tint); }
 .persona .pt { flex: 1; } .persona b { display: block; } .persona span { font-size: .8rem; color: var(--muted); }
 .theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
@@ -384,17 +477,23 @@ html[data-theme="minimal"] .card { backdrop-filter: none; }
 /* ===== 16 Bildschirmgrößen und Bewegung ===== */
 @media (min-width: 1900px) {
   #layout { grid-template-areas: "l m w"; grid-template-rows: 1fr; }
-  #layout:has(> .weather:not(.off):not([hidden])) { --side: 272px; }
+  #layout:has(> .weather:not(.off):not(.tucked):not([hidden])) { --side: 272px; }
   #layout > .weather { justify-self: end; margin: 0; }
 }
+/* Schmal: Wetter oben, Mitte darunter. Fokus und Spotify schweben links über dem Inhalt, damit nichts gescrollt werden muss. */
 @media (max-width: 1100px) {
-  #layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "w" "m" "l"; gap: 14px; padding-bottom: 14px; min-height: 0; }
-  #side-l:not(:has(> .card:not(.off):not([hidden]))) { display: none; }
-  #side-l { align-items: center; } .focus { width: min(420px, 100%); }
-  #layout > main { padding: 10px 0 20px; }
+  #layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "w" "m"; gap: 10px; }
+  #side-l { position: fixed; left: 14px; top: 14px; bottom: 60px; z-index: 8; pointer-events: none; padding: 0; visibility: visible; }
+  body.has-dock #side-l { left: 72px; }
+  #side-l > .card { pointer-events: auto; }
+  #side-l:not(:has(> .card:not(.off):not(.tucked):not([hidden]))) { display: none; }
 }
 @media (max-width: 900px) {
-  #fm-side { position: static; width: 100%; max-width: 520px; margin-top: 16px; }
-  #fm { flex-direction: column; justify-content: flex-start; }
+  #fm-side { display: none; }
+}
+@media (max-height: 620px) {
+  .fm-label, .fm-total { display: none; }
+  #layout > main { gap: 8px; }
+  #greeting { font-size: 1.25rem; }
 }
 @media (prefers-reduced-motion: reduce) { #breath-orb { transition-duration: 0s !important; } }

@@ -38,7 +38,7 @@ Bitte lies diesen Abschnitt, bevor du die Erweiterung benutzt.
 | Fokus-Timer | Oben links. Du planst vor dem Start, entweder nach Anzahl der Sessions oder nach Gesamtzeit, ähnlich wie in den Fokussitzungen der Windows-Uhr. Beim Start wird der Timer farbig hervorgehoben |
 | Sounds | Eigener Klang am Ende einer Session, einer Pause und des gesamten Fokuszeitraums |
 | Freedom | Ein Knopf, der Freedom zum Starten einer Blockier-Session öffnet |
-| Spotify | Schmale Leiste oben in der Mitte, nur solange etwas läuft: Cover, Titel, Fortschritt, Zurück, Play und Pause und Weiter. Startet auf Wunsch beim Fokus-Beginn eine Playlist |
+| Spotify | Karte mit Cover, Titel, Fortschritt, Zufall, Zurück, Play und Pause und Weiter, dazu deine Playlists als Kacheln zum Antippen. Im Fokusmodus als schmale Leiste unten. Startet auf Wunsch beim Fokus-Beginn eine Playlist |
 | Themes und Stile | Acht Farbthemen (Dunkel, Hell, Hacker, Clean Girl, Fußball, Minimal, Ozean, Abendrot) und ein frei einstellbares eigenes Thema. Dazu fünf Schriftarten und sechs Stil-Vorlagen, die Farben, Schrift und Elemente auf einmal setzen. Funktioniert auch ganz ohne Fotos |
 | Einführung | Beim ersten Start öffnet sich eine Einrichtung. Du wählst, ob du neu bist oder Einstellungen importierst |
 | Tastenkürzel | Frei belegbar, zum Beispiel F für den Fokus-Timer |
@@ -107,7 +107,7 @@ Die Erweiterung ist nicht im Chrome Web Store. Du lädst sie deshalb als Ordner 
 
 ### Reiter Allgemein
 
-Dein Name für die Begrüßung. Dazu Häkchen für jedes Element (Uhr, Aufgaben, Termine, Wetter, Fokus-Timer, Spotify-Player). Abgeschaltete Elemente verschwinden. Wer ein Element nur kurz nicht braucht, klappt es auf der Startseite mit dem kleinen Pfeil in der Kopfzeile ein. Der Zustand wird gemerkt.
+Dein Name für die Begrüßung. Dazu für jedes Element (Uhr, Hauptaufgabe, Countdowns, Aufgaben, Notiz, Termine, Wetter, Fokus-Timer, Spotify) eine Auswahl: **Eingeblendet** (immer da), **Versteckt** (als Symbol am linken Rand, ein Klick blendet es ein und wieder aus, Esc blendet alles wieder aus) oder **Deaktiviert** (ganz weg). Standardmäßig sind nur Uhr und Hauptaufgabe eingeblendet. Wer ein Element nur kurz nicht braucht, klappt es mit dem kleinen Pfeil in der Kopfzeile ein.
 
 ### Reiter Design
 
@@ -197,9 +197,9 @@ Schritte:
 8. Klicke auf **Verbinden** und erlaube den Zugriff.
 9. Klicke auf **Speichern**.
 
-Solange etwas läuft, erscheint oben in der Mitte eine schmale Leiste mit Titel, Zurück, Play und Pause und Weiter. Pausierst du dort, bleibt sie noch zehn Minuten stehen. Läuft nichts, verschwindet sie, und im Fokus-Kasten steht **Spotify-Playlist starten**. Verbinden kannst du Spotify in den Einstellungen im Reiter Musik. In den Einstellungen legst du fest, ob die Musik mit einer Fokus-Session startet und in Pausen pausiert.
+Die Spotify-Karte zeigt, was gerade läuft, mit Zufall, Zurück, Play und Pause und Weiter. Darunter stehen deine Playlists als Kacheln: Antippen spielt sie ab, das Zielscheiben-Symbol macht sie zur Fokus-Playlist. Ist gerade kein Gerät aktiv, nimmt Tagwerk das erste verfügbare (zum Beispiel die offene Spotify-App). Im Fokusmodus erscheint unten eine schmale Leiste, solange etwas läuft. Verbindungen aus Tagwerk 0.8 oder älter dürfen die Playlists noch nicht lesen: dann einmal auf **Neu verbinden** tippen.
 
-> Die Redirect-URI hängt vom Ordner ab, aus dem du die Erweiterung geladen hast. Ändert sich der Ordner, ändert sich die Adresse und muss bei Spotify neu eingetragen werden.
+> Seit Tagwerk 0.9 hat die Erweiterung eine feste ID. Die Redirect-URI bleibt damit bei jedem Update und in jedem Ordner gleich. Nur beim ersten Start von 0.9 ändert sie sich einmalig und muss bei Spotify neu eingetragen werden.
 
 ### Reiter Notizen (Joplin und Obsidian)
 
@@ -278,7 +278,7 @@ Tagwerk fragt standardmäßig **einmal am Tag** bei GitHub nach einer neueren Ve
 
 **Statistik:** Unter dem Fokus-Kasten öffnet **Statistik** die Übersicht. Gezählt werden nur Sessions, die bis zum Ende durchgelaufen sind. Die Daten bleiben in diesem Profil.
 
-**Musik:** Siehe die Spotify-Leiste oben in der Mitte.
+**Musik:** Siehe die Spotify-Karte (Symbol mit der Note am linken Rand).
 
 ---
 
@@ -406,7 +406,8 @@ Die Erweiterung hat **keinen** Zugriff auf deine anderen Tabs, deinen Verlauf od
 | `fm.js`, `breath.js` | Fokusmodus mit Ring-Timer und die Atempause |
 | `background.js` | Der eigentliche Timer, der auch bei geschlossenem Tab weiterläuft |
 | `sounds.js`, `offscreen.html`, `offscreen.js` | Klänge |
-| `spotify.js`, `player.js` | Spotify-Login, Steuerung und die Leiste oben in der Mitte |
+| `spotify.js`, `player.js` | Spotify-Login, Steuerung, Playlists und die Spotify-Karte |
+| `dock.js`, `icons.js` | Symbolleiste am linken Rand für versteckte Elemente, Symbole als Inline-SVG |
 | `themes.js` | Farbthemen, Schriften und Stil-Vorlagen |
 | `settings-core.js` | Aufbau, Prüfung und Umwandlung der Einstellungen |
 | `settings-ui.js`, `settings/` | Einstellungsdialog: Bausteine und Dialog in `settings-ui.js`, die Reiter in `settings/look.js` (Design, Hintergrund), `general.js` (Allgemein, Tastenkürzel, Daten), `time.js` (Uhr, Fokus, Countdown) und `sources.js` (Aufgaben, Kalender, Wetter, Musik, Notizen) |

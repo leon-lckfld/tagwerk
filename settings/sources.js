@@ -62,8 +62,26 @@ BUILD.music = function (b) {
   const redirect = (() => { try { return chrome.identity.getRedirectURL(); } catch (e) { return ""; } })();
   const r = document.createElement("input"); r.type = "text"; r.readOnly = true; r.value = redirect;
   r.addEventListener("focus", () => r.select());
-  b.append(field("Redirect-URI (bei Spotify eintragen)", r));
-  b.append(field("Playlist (Link oder URI)", text("music.playlist", { placeholder: "https://open.spotify.com/playlist/…" })));
+  b.append(field("Redirect-URI (bei Spotify eintragen)", r, "Bleibt seit Tagwerk 0.9 bei jedem Update gleich. Du trägst sie nur einmal bei Spotify ein."));
+  /* Fokus-Playlist: aus deinen Playlists wählen oder einen Link einfügen */
+  const pl = text("music.playlist", { placeholder: "https://open.spotify.com/playlist/…" });
+  pl.addEventListener("input", () => { D.music.playlistName = ""; });
+  const pick = document.createElement("select");
+  pick.hidden = true;
+  store.get("spPlaylists").then(({ spPlaylists }) => {
+    const items = (spPlaylists && spPlaylists.items) || [];
+    if (!items.length) return;
+    const o0 = document.createElement("option"); o0.value = ""; o0.textContent = "Aus deinen Playlists wählen …"; pick.append(o0);
+    for (const p of items) { const o = document.createElement("option"); o.value = p.uri; o.textContent = p.name; pick.append(o); }
+    pick.value = items.some((p) => p.uri === spParseUri(D.music.playlist)) ? spParseUri(D.music.playlist) : "";
+    pick.hidden = false;
+  });
+  pick.addEventListener("change", () => {
+    if (!pick.value) return;
+    D.music.playlist = pick.value; D.music.playlistName = pick.options[pick.selectedIndex].textContent; pl.value = pick.value;
+  });
+  b.append(field("Fokus-Playlist", el("div", "list"), "Startet mit jeder Fokus-Session. Du kannst sie auch direkt in der Spotify-Karte mit dem Zielscheiben-Symbol festlegen."));
+  b.lastChild.querySelector(".list").append(pick, pl);
   b.append(check("music.playOnFocus", "Musik starten, wenn eine Fokus-Session beginnt"));
   b.append(check("music.pauseOnBreak", "Musik pausieren in Pausen und am Ende"));
   b.append(check("music.shuffle", "Zufällige Reihenfolge"));

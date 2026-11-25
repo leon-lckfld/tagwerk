@@ -78,10 +78,26 @@ let S = null;
 const renderers = [];
 function onRender(fn) { renderers.push(fn); }
 
+/* Sichtbarkeit je Element: "off" (ausgeschaltet), "hidden" (nur Symbol am Rand), "shown" (immer da).
+   Versteckte Elemente lassen sich über ihr Symbol für diesen Tab einblenden (peek). */
+const peek = new Set();
+function modState(k) { return !S.modules[k] ? "off" : S.dock[k] === "hidden" ? "hidden" : "shown"; }
+function modVisible(k) { const st = modState(k); return st === "shown" || (st === "hidden" && peek.has(k)); }
 function applyModules() {
-  for (const [k, on] of Object.entries(S.modules)) {
-    $$(`[data-module="${k}"]`).forEach((n) => n.classList.toggle("off", !on));
+  for (const k of Object.keys(S.modules)) {
+    const st = modState(k);
+    $$(`[data-module="${k}"]`).forEach((n) => {
+      n.classList.toggle("off", st === "off");
+      n.classList.toggle("tucked", st === "hidden" && !peek.has(k));
+    });
   }
+  if (typeof renderDock === "function") renderDock();
+}
+/* Element einblenden (true), ausblenden (false) oder umschalten (ohne Angabe) */
+function peekModule(k, on) {
+  if (on === undefined) on = !peek.has(k);
+  if (on) peek.add(k); else peek.delete(k);
+  applyModules();
 }
 
 async function renderAll() {

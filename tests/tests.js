@@ -23,6 +23,11 @@ test("leere Eingabe ergibt vollständige Standardwerte", () => {
   eq(s.v, SETTINGS_VERSION); eq(s.appearance.theme, "dark"); eq(s.focus.focusMin, 25); eq(s.background.mode, "unsplash");
   eq(Object.keys(s.modules).sort(), Object.keys(DEFAULT_SETTINGS.modules).sort());
 });
+test("Symbolleiste: Standard versteckt, nur shown/hidden erlaubt", () => {
+  const s = sanitizeSettings({ dock: { tasks: "shown", notes: "quatsch", clock: "hidden" } });
+  eq(Object.keys(s.dock).sort(), Object.keys(DEFAULT_SETTINGS.modules).sort());
+  eq(s.dock.tasks, "shown"); eq(s.dock.notes, "hidden"); eq(s.dock.clock, "hidden"); eq(s.dock.main, "shown");
+});
 test("unsinnige Werte werden begrenzt oder ersetzt", () => {
   const s = sanitizeSettings({ focus: { focusMin: 9999, breakMin: -3, sessions: "abc" }, appearance: { theme: "gibtsnicht", font: 7 }, tasks: { max: "x", priorities: [9, 4, 4, "2"] } });
   eq(s.focus.focusMin, 180); eq(s.focus.breakMin, 1); eq(s.focus.sessions, DEFAULT_SETTINGS.focus.sessions);

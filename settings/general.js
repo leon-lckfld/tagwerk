@@ -3,10 +3,27 @@
 BUILD.general = function (b) {
   b.append(field("Dein Name (für die Begrüßung)", text("general.name", { placeholder: "z. B. Leon" })));
   b.append(section("Elemente anzeigen"));
-  b.append(note("Abgeschaltete Elemente verschwinden von der Startseite. Zum bloßen Einklappen nutzt du den kleinen Pfeil am jeweiligen Element."));
-  const c = el("div", "checks");
-  for (const [k, t] of MODULES) c.append(check(`modules.${k}`, t));
-  b.append(c);
+  b.append(note("Eingeblendet: immer auf der Startseite. Versteckt: als Symbol am linken Rand, ein Klick blendet das Element ein und wieder aus (Esc blendet alles wieder aus). Deaktiviert: ganz weg."));
+  const grid = el("div", "modgrid");
+  for (const [k, t] of MODULES) {
+    const s = document.createElement("select");
+    for (const [v, lbl] of [["shown", "Eingeblendet"], ["hidden", "Versteckt"], ["off", "Deaktiviert"]]) {
+      const o = document.createElement("option"); o.value = v; o.textContent = lbl; s.append(o);
+    }
+    s.value = !D.modules[k] ? "off" : D.dock[k];
+    s.addEventListener("change", () => {
+      D.modules[k] = s.value !== "off";
+      if (s.value !== "off") D.dock[k] = s.value;
+    });
+    const l = el("label", "modrow");
+    const name = el("span", "modname");
+    const icon = (DOCK_ITEMS.find((x) => x[0] === k) || [])[1];
+    if (icon) name.append(ico(icon));
+    name.append(el("span", "", t));
+    l.append(name, s);
+    grid.append(l);
+  }
+  b.append(grid);
   b.append(section("Einführung"));
   b.append(button("Einführung noch einmal öffnen", () => window.open(chrome.runtime.getURL("onboarding.html"), "_blank")));
   b.append(section("Updates"));

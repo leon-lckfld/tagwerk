@@ -71,7 +71,7 @@ function fmRenderTask() {
   }
   const f = el("form", "main-form");
   const i = document.createElement("input"); i.type = "text"; i.maxLength = 200; i.autocomplete = "off"; i.placeholder = "Oder etwas Neues eintippen";
-  const b = el("button", "primary", "Setzen"); b.type = "submit";
+  const b = el("button", "primary icon-only"); b.type = "submit"; setIcon(b, "check", "Als Aufgabe setzen");
   f.append(i, b);
   f.addEventListener("submit", (e) => { e.preventDefault(); createMain(i.value); });
   box.append(f);
@@ -95,7 +95,7 @@ function fmTick() {
   $("fm-label").textContent = step.type === "focus" ? `Fokus ${curSess} von ${nSess}` : step.type === "long" ? "Lange Pause" : "Kurze Pause";
   $("fm-time").textContent = mmss(left);
   $("fm-total").textContent = `Noch ${fmtMinutes(Math.ceil(rest / 60000))} insgesamt`;
-  $("fm-pp").textContent = st.running ? "Pause" : (st.fresh ? "Start" : "Weiter");
+  setIcon($("fm-pp"), st.running ? "pause" : "play", st.running ? "Pause" : (st.fresh ? "Start" : "Weiter"));
   const frac = total > 0 ? Math.min(1, Math.max(0, left / total)) : 0;
   $("fm-arc").style.strokeDashoffset = String(FM_C * (1 - frac));
   $("fm-breath").hidden = S.focus.breathing === "off";

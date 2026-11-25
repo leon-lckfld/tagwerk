@@ -37,7 +37,7 @@ function renderPlanner() {
   fields.append(num("Fokus", "focusMin", 5, 120, "min"), num("Pause", "breakMin", 1, 60, "min"));
   const plan = buildPlan(f);
   const preview = el("div", "preview", describePlan(plan));
-  const go = el("button", "primary", "Start");
+  const go = el("button", "primary f-go"); setIcon(go, "play", "Fokus starten"); go.append(el("span", "", "Start"));
   go.addEventListener("click", () => pomoSend("start"));
   box.append(mode, fields, preview);
   if (pomo && pomo.lastDone) {
@@ -59,7 +59,7 @@ function updateRunning() {
   w.classList.toggle("paused", active && !st.running);
   $("focus-idle").hidden = active;
   $("focus-run").hidden = !active;
-  if (!active) { document.title = "Tagwerk"; $("focus-mini").textContent = ""; return; }
+  if (!active) { document.title = "Tagwerk"; $("focus-mini").textContent = ""; dockBadge("focus", "", false); return; }
   const step = st.steps[st.i];
   const left = stepLeftMs(st);
   const nSess = st.steps.filter((x) => x.type === "focus").length;
@@ -70,7 +70,8 @@ function updateRunning() {
   $("focus-time").textContent = mmss(left);
   $("focus-total").textContent = `Noch ${fmtMinutes(Math.ceil(rest / 60000))} insgesamt`;
   $("focus-mini").textContent = mmss(left);
-  $("focus-pp").textContent = st.running ? "Pause" : (st.fresh ? "Start" : "Weiter");
+  setIcon($("focus-pp"), st.running ? "pause" : "play", st.running ? "Pause" : (st.fresh ? "Start" : "Weiter"));
+  dockBadge("focus", mmss(left), true);
   document.title = `${mmss(left)} ${step.type === "focus" ? "Fokus" : "Pause"} · Tagwerk`;
 }
 
