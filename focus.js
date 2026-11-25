@@ -1,6 +1,5 @@
-/* Fokus-Widget oben links: Planer (Ruhezustand) und laufender Timer (hervorgehoben) */
+/* Fokus-Widget (linke Spalte): Planer (Ruhezustand) und laufender Timer (hervorgehoben) */
 let pomo = null;
-let focusTick = null;
 
 const pomoSend = (action) => chrome.runtime.sendMessage({ type: "pomo", action });
 const mmss = (ms) => {
@@ -60,7 +59,7 @@ function updateRunning() {
   w.classList.toggle("paused", active && !st.running);
   $("focus-idle").hidden = active;
   $("focus-run").hidden = !active;
-  if (!active) { document.title = "Neuer Tab"; $("focus-mini").textContent = ""; return; }
+  if (!active) { document.title = "Tagwerk"; $("focus-mini").textContent = ""; return; }
   const step = st.steps[st.i];
   const left = stepLeftMs(st);
   const nSess = st.steps.filter((x) => x.type === "focus").length;
@@ -72,7 +71,7 @@ function updateRunning() {
   $("focus-total").textContent = `Noch ${fmtMinutes(Math.ceil(rest / 60000))} insgesamt`;
   $("focus-mini").textContent = mmss(left);
   $("focus-pp").textContent = st.running ? "Pause" : (st.fresh ? "Start" : "Weiter");
-  document.title = `${mmss(left)} ${step.type === "focus" ? "Fokus" : "Pause"}`;
+  document.title = `${mmss(left)} ${step.type === "focus" ? "Fokus" : "Pause"} · Tagwerk`;
 }
 
 onRender(async () => {
@@ -86,11 +85,9 @@ $("focus-pp").addEventListener("click", () => pomoSend(pomo && pomo.running ? "p
 $("focus-skip").addEventListener("click", () => pomoSend("skip"));
 $("focus-stop").addEventListener("click", () => pomoSend("stop"));
 
-chrome.storage.onChanged.addListener((ch, area) => {
-  if (area === "local" && ch.pomo) {
-    pomo = ch.pomo.newValue || null;
-    updateRunning();
-    if (!pomo || !pomo.steps) renderPlanner();
-  }
+onStorage(["pomo"], (ch) => {
+  pomo = ch.pomo.newValue || null;
+  updateRunning();
+  if (!pomo || !pomo.steps) renderPlanner();
 });
-focusTick = setInterval(() => { if (pomo && pomo.steps) updateRunning(); }, 500);
+onTick(() => { if (pomo && pomo.steps) updateRunning(); });

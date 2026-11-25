@@ -29,6 +29,50 @@ function safeHttpUrl(u) {
   try { const x = new URL(u); return x.protocol === "https:" || x.protocol === "http:" ? x.href : ""; } catch (e) { return ""; }
 }
 
+/* Uhrzeit als "14:05" */
+const hhmm = (t) => new Date(t).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+
+/* ---------- Zentrale Ereignisse ----------
+   Statt dass jedes Modul eigene Listener und Timer anlegt, melden sich die Module hier an.
+   onStorage(["pomo"], fn)  Änderungen im lokalen Speicher (fn bekommt die Änderungen)
+   onVisible(fn)            der Tab wird wieder sichtbar
+   onTick(fn)               alle 500 ms (Timer-Anzeigen)
+   poller(ms, fn)           regelmäßig neu laden, nur bei sichtbarem Tab und zusätzlich beim Zurückkehren */
+const hub = { storage: [], visible: [], tick: [] };
+const hubRun = (fn, arg) => { try { const r = fn(arg); if (r && r.catch) r.catch((e) => console.error(e)); } catch (e) { console.error(e); } };
+function onStorage(keys, fn) { hub.storage.push({ keys, fn }); }
+function onVisible(fn) { hub.visible.push(fn); }
+function onTick(fn) { hub.tick.push(fn); }
+chrome.storage.onChanged.addListener((ch, area) => {
+  if (area !== "local") return;
+  for (const h of hub.storage) if (h.keys.some((k) => k in ch)) hubRun(h.fn, ch);
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") for (const fn of hub.visible) hubRun(fn);
+});
+setInterval(() => { for (const fn of hub.tick) hubRun(fn); }, 500);
+function poller(ms, fn) {
+  let timer = null, every = ms;
+  onVisible(() => { if (timer) fn(); });
+  return {
+    /* start(neuerAbstand) ändert den Abstand, ohne sofort zu laden */
+    start(newMs) { if (newMs) every = newMs; clearInterval(timer); timer = setInterval(() => { if (document.visibilityState === "visible") fn(); }, every); },
+    stop() { clearInterval(timer); timer = null; },
+    get ms() { return every; },
+    get running() { return !!timer; },
+  };
+}
+
+/* Erledigte Aufgaben des Tages (nur lokal, für "Heute geschafft") */
+async function logDone(title) {
+  if (!title) return;
+  const { doneLog = {} } = await store.get("doneLog");
+  const day = localDay();
+  (doneLog[day] = doneLog[day] || []).push(String(title).slice(0, 120));
+  for (const k of Object.keys(doneLog).sort().slice(0, -60)) delete doneLog[k];
+  await store.set({ doneLog });
+}
+
 /* ---------- Aktuelle Einstellungen und Rendern ---------- */
 let S = null;
 const renderers = [];
@@ -43,7 +87,7 @@ function applyModules() {
 async function renderAll() {
   S = await loadSettings();
   applyModules();
-  if (typeof applyTheme === "function") applyTheme(S.appearance);
+  if (typeof applyTheme === "function") applyTheme(S.appearance, S.background);
   for (const r of renderers) {
     try { await r(S); } catch (e) { console.error("Render-Fehler", e); }
   }

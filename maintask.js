@@ -5,20 +5,38 @@ async function loadMain() {
   const { mainTask } = await store.get("mainTask");
   mainCur = mainTask && mainTask.day === localDay() ? mainTask : null;
 }
-async function saveMain(m) { mainCur = m; await store.set({ mainTask: m }); renderMain(); markStars(); }
+async function saveMain(m) { mainCur = m; await store.set({ mainTask: m }); renderMain(); markStars(); if (typeof fmRefresh === "function") fmRefresh(); }
+
+/* Während einer laufenden Session ist die Aufgabe festgehalten, bis sie abgehakt ist */
+function mainLocked() {
+  return !!(S && S.focus.lockTask && mainCur && !mainCur.done && typeof pomo !== "undefined" && pomo && pomo.steps);
+}
+async function completeMain() {
+  if (!mainCur || mainCur.done) return true;
+  if (mainCur.id && S.tasks.token) {
+    try { await tdFetch(`/tasks/${mainCur.id}/close`, S.tasks.token, { method: "POST" }); }
+    catch (e) { $("main-status").textContent = "Konnte die Aufgabe in Todoist nicht abhaken."; return false; }
+  }
+  logDone(mainCur.content);
+  if (typeof tdLast !== "undefined") tdLast = tdLast.filter((x) => String(x.id) !== mainCur.id);
+  await saveMain({ ...mainCur, done: true });
+  if (typeof loadTasks === "function") loadTasks(S);
+  return true;
+}
 
 function markStars() {
   $$(".star").forEach((b) => {
     const on = !!(mainCur && mainCur.id && mainCur.id === b.dataset.id);
     b.textContent = on ? "★" : "☆";
     b.classList.toggle("on", on);
+    b.disabled = mainLocked() && !on;
   });
 }
 function setMainFromTask(t) { return saveMain({ day: localDay(), id: String(t.id), content: t.content, done: false }); }
 
 async function createMain(text) {
   const content = text.trim();
-  if (!content) return;
+  if (!content || mainLocked()) return;
   const status = $("main-status");
   status.textContent = "";
   let id = null;
@@ -52,17 +70,10 @@ function renderMain() {
   }
   const row = el("div", "main-row" + (mainCur.done ? " done" : ""));
   const chk = el("button", "check big"); chk.title = "Erledigt"; chk.disabled = mainCur.done;
-  chk.addEventListener("click", async () => {
-    if (mainCur.id && S.tasks.token) {
-      try { await tdFetch(`/tasks/${mainCur.id}/close`, S.tasks.token, { method: "POST" }); }
-      catch (e) { $("main-status").textContent = "Konnte die Aufgabe in Todoist nicht abhaken."; return; }
-    }
-    await saveMain({ ...mainCur, done: true });
-    if (typeof loadTasks === "function") loadTasks(S);
-  });
+  chk.addEventListener("click", () => completeMain());
   row.append(chk, el("div", "main-text", mainCur.content));
-  const change = el("button", "linkbtn", "ändern"); change.addEventListener("click", () => saveMain(null));
-  row.append(change);
+  if (!mainLocked()) { const change = el("button", "linkbtn", "ändern"); change.addEventListener("click", () => saveMain(null)); row.append(change); }
+  else row.append(el("span", "main-hint", "festgehalten bis zum Abhaken"));
   box.append(row);
   if (mainCur.done) box.append(el("div", "main-hint", "Geschafft. Gut gemacht."));
 }

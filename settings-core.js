@@ -11,6 +11,7 @@ const SETTINGS_VERSION = 1;
 const SOUND_IDS = ["none", "bell", "chime", "gong", "ping", "digital", "soft", "fanfare"];
 const TASK_SCOPES = ["overdue", "today", "tomorrow", "week", "nodate"];
 const CAL_VIEWS = ["full", "normal", "compact"];
+const BG_MODES = ["theme", "color", "unsplash", "image"];
 
 const DEFAULT_SETTINGS = {
   v: SETTINGS_VERSION,
@@ -18,7 +19,7 @@ const DEFAULT_SETTINGS = {
   general: { name: "", updateCheck: true },
   modules: { clock: true, main: true, tasks: true, events: true, weather: true, focus: true, player: true, notes: true, countdown: true },
   clock: { tz: "", hour24: true, seconds: false, date: true, world: [] },
-  background: { enabled: true, unsplashKey: "", query: "", useCustom: false },
+  background: { mode: "unsplash", color: "#ffffff", unsplashKey: "", query: "" },
   tasks: {
     token: "", scopes: ["overdue", "today"], allOpen: false,
     priorities: [4, 3, 2, 1], projects: [], showProject: true, max: 6, sort: "priority", quickAdd: true,
@@ -26,6 +27,7 @@ const DEFAULT_SETTINGS = {
   calendar: { sources: [], hideAllDay: false, view: "normal" },
   weather: { places: [], sun: true },
   countdown: { items: [] },
+  notes: { obsidian: "off", vault: "", folder: "", frontmatter: true },
   joplin: { token: "", port: 41184, folderId: "", folderName: "" },
   shortcuts: { focusToggle: "F", settings: ",", quickAdd: "T", note: "N", mainTask: "H", stats: "I" },
   focus: {
@@ -34,13 +36,14 @@ const DEFAULT_SETTINGS = {
     autoNext: true, notify: true, volume: 60,
     soundSession: "bell", soundBreak: "chime", soundDone: "gong",
     freedomUrl: "https://freedom.to",
+    focusMode: true, breathing: "off", lockTask: true,
   },
   appearance: { theme: "dark", font: "theme", custom: { bg1: "#1b2230", bg2: "#2b3a55", fg: "#ffffff", accent: "#7cc4ff", tone: "dark" } },
   music: { clientId: "", playlist: "", playOnFocus: true, pauseOnBreak: true, shuffle: false },
 };
 
 const THEME_IDS = ["dark", "light", "hacker", "cleangirl", "football", "minimal", "ocean", "sunset", "custom"];
-const FONT_IDS = ["theme", "system", "mono", "serif", "rounded", "display"];
+const FONT_IDS = ["theme", "brand", "system", "mono", "serif", "rounded", "display"];
 
 const LEGACY_KEYS = [
   "name", "todoistToken", "unsplashKey", "query", "places", "ical", "pomoCfg",
@@ -63,7 +66,7 @@ function sanitizeSettings(raw) {
   const sec = (k) => (_isObj(r[k]) ? r[k] : {});
   const meta = sec("meta"), g = sec("general"), m = sec("modules"), c = sec("clock"), b = sec("background"),
     t = sec("tasks"), cal = sec("calendar"), w = sec("weather"), f = sec("focus"), mu = sec("music"),
-    cd = sec("countdown"), jp = sec("joplin"), sc = sec("shortcuts"), ap = sec("appearance"), cu = _isObj(ap.custom) ? ap.custom : {};
+    cd = sec("countdown"), jp = sec("joplin"), sc = sec("shortcuts"), nt = sec("notes"), ap = sec("appearance"), cu = _isObj(ap.custom) ? ap.custom : {};
   const _hex = (v, d) => (typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v) ? v.toLowerCase() : d);
 
   const uniq = (list) => Array.from(new Set(list));
@@ -80,12 +83,18 @@ function sanitizeSettings(raw) {
       world: _arr(c.world).filter(_isObj).slice(0, 3)
         .map((x) => ({ tz: _str(x.tz, "", 64), label: _str(x.label, "", 30) })).filter((x) => x.tz),
     },
-    background: {
-      enabled: _bool(b.enabled, D.background.enabled),
-      unsplashKey: _str(b.unsplashKey, "", 200),
-      query: _str(b.query, "", 80),
-      useCustom: _bool(b.useCustom, D.background.useCustom),
-    },
+    background: (() => {
+      // Bis 0.7 gab es nur enabled (Unsplash) und useCustom (eigenes Bild)
+      const legacy = b.useCustom === true ? "image" : b.enabled === false ? "theme" : D.background.mode;
+      const mode = _enum(b.mode, BG_MODES, legacy);
+      return {
+        mode, color: _hex(b.color, D.background.color),
+        unsplashKey: _str(b.unsplashKey, "", 200),
+        query: _str(b.query, "", 80),
+        // Für ältere Tagwerk-Versionen, die eine Sync-Datei lesen
+        enabled: mode === "unsplash", useCustom: mode === "image",
+      };
+    })(),
     tasks: {
       token: _str(t.token, "", 200),
       scopes: Array.isArray(t.scopes) ? uniq(t.scopes.filter((x) => TASK_SCOPES.includes(x))) : [...D.tasks.scopes],
@@ -124,6 +133,11 @@ function sanitizeSettings(raw) {
       items: _arr(cd.items).filter(_isObj).slice(0, 3)
         .map((x) => ({ label: _str(x.label, "", 40), date: /^\d{4}-\d{2}-\d{2}$/.test(x.date) ? x.date : "" })).filter((x) => x.date),
     },
+    notes: {
+      obsidian: _enum(nt.obsidian, ["off", "folder", "uri"], D.notes.obsidian),
+      vault: _str(nt.vault, "", 100), folder: _str(nt.folder, "", 200).replace(/^[\/\\]+|[\/\\]+$/g, ""),
+      frontmatter: _bool(nt.frontmatter, D.notes.frontmatter),
+    },
     joplin: {
       token: _str(jp.token, "", 200),
       port: _num(jp.port, 1, 65535, D.joplin.port),
@@ -146,6 +160,9 @@ function sanitizeSettings(raw) {
       soundBreak: _enum(f.soundBreak, SOUND_IDS, D.focus.soundBreak),
       soundDone: _enum(f.soundDone, SOUND_IDS, D.focus.soundDone),
       freedomUrl: _str(f.freedomUrl, D.focus.freedomUrl, 300) || D.focus.freedomUrl,
+      focusMode: _bool(f.focusMode, D.focus.focusMode),
+      breathing: _enum(f.breathing, ["off", "manual", "suggest"], D.focus.breathing),
+      lockTask: _bool(f.lockTask, D.focus.lockTask),
     },
     music: {
       clientId: _str(mu.clientId, "", 100),

@@ -1,40 +1,5 @@
-/* Todoist-Aufgaben mit Filtern für Zeitraum, Priorität und Projekte */
+/* Todoist-Aufgaben: Laden, Anzeigen, Abhaken. Die Filter- und Sortierlogik steht in tasks-logic.js */
 const TD = "https://api.todoist.com/api/v1";
-const TD_SCOPE_QUERY = { overdue: "overdue", today: "today", tomorrow: "tomorrow", week: "7 days", nodate: "no date" };
-
-/* ---------- Reine Logik (wird auch automatisch getestet) ---------- */
-function tdQuery(scopes) {
-  return scopes.map((s) => TD_SCOPE_QUERY[s]).filter(Boolean).join(" | ");
-}
-function dayPlus(day, n) {
-  const [y, m, d] = day.split("-").map(Number);
-  return localDay(new Date(y, m - 1, d + n));
-}
-function taskBucket(task, today) {
-  const d = task.due && task.due.date;
-  if (!d) return "nodate";
-  const day = d.slice(0, 10);
-  if (day < today) return "overdue";
-  if (day === today) return "today";
-  if (day === dayPlus(today, 1)) return "tomorrow";
-  if (day <= dayPlus(today, 7)) return "week";
-  return "later";
-}
-function filterTasks(tasks, cfg, today) {
-  const sc = new Set(cfg.scopes);
-  const bucketOk = (b) => cfg.allOpen || sc.has(b) || (b === "tomorrow" && sc.has("week"));
-  const prio = new Set(cfg.priorities);
-  const proj = new Set(cfg.projects);
-  return tasks.filter((t) => bucketOk(taskBucket(t, today))
-    && prio.has(t.priority)
-    && (proj.size === 0 || proj.has(String(t.project_id))));
-}
-function sortTasks(tasks, mode) {
-  const when = (t) => (t.due && t.due.date) || "9999";
-  return tasks.slice().sort((a, b) => mode === "date"
-    ? when(a).localeCompare(when(b)) || b.priority - a.priority
-    : b.priority - a.priority || when(a).localeCompare(when(b)));
-}
 
 /* ---------- Netzwerk ---------- */
 async function tdFetch(path, token, opts = {}) {
@@ -66,13 +31,15 @@ async function tdProjects(token, force = false) {
 }
 
 /* ---------- Anzeige ---------- */
-let tdTimer = null, tdExpanded = false;
+let tdExpanded = false;
+const tdPoller = poller(5 * 60 * 1000, () => { if (S && S.modules.tasks) loadTasks(S); });
+let tdLast = []; // zuletzt angezeigte offene Aufgaben, auch für den Fokusmodus
 
 function dueLabel(t, today) {
   const d = t.due && t.due.date;
   if (!d) return { text: "", late: false };
   const day = d.slice(0, 10), hasTime = d.includes("T");
-  const time = hasTime ? new Date(d).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) : "";
+  const time = hasTime ? hhmm(d) : "";
   if (day < today) return { text: new Date(day + "T00:00").toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" }), late: true };
   if (day === today) return { text: time, late: hasTime && new Date(d) < new Date() };
   const lbl = day === dayPlus(today, 1) ? "morgen" : new Date(day + "T00:00").toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" });
@@ -84,6 +51,8 @@ function renderTasks(tasks, projectNames, s) {
   const today = localDay();
   list.innerHTML = "";
   status.textContent = tasks.length ? "" : "Keine Aufgaben passend zu deinen Filtern.";
+  tdLast = tasks.slice();
+  if (typeof fmRefresh === "function") fmRefresh();
   const max = s.tasks.max;
   const shown = tdExpanded ? tasks : tasks.slice(0, max);
   $("tasks").classList.toggle("scroll", tdExpanded);
@@ -96,12 +65,18 @@ function renderTasks(tasks, projectNames, s) {
     const proj = projectNames[String(t.project_id)];
     if (s.tasks.showProject && proj) main.append(el("span", "t-proj", proj));
     const star = el("button", "star", "☆"); star.title = "Als Hauptaufgabe des Tages markieren"; star.dataset.id = String(t.id);
-    star.addEventListener("click", () => { if (typeof setMainFromTask === "function") setMainFromTask(t); });
+    star.addEventListener("click", () => { if (typeof setMainFromTask === "function" && !mainLocked()) setMainFromTask(t); });
     li.append(btn, main, star);
     if (text) li.append(el("span", "time", text));
     btn.addEventListener("click", async () => {
       li.classList.add("done");
-      try { await tdFetch(`/tasks/${t.id}/close`, s.tasks.token, { method: "POST" }); setTimeout(() => li.remove(), 500); }
+      try {
+        await tdFetch(`/tasks/${t.id}/close`, s.tasks.token, { method: "POST" });
+        logDone(t.content);
+        tdLast = tdLast.filter((x) => String(x.id) !== String(t.id));
+        if (mainCur && mainCur.id === String(t.id) && !mainCur.done) saveMain({ ...mainCur, done: true });
+        setTimeout(() => li.remove(), 500);
+      }
       catch (e) { li.classList.remove("done"); status.textContent = "Konnte die Aufgabe nicht abhaken."; }
     });
     list.append(li);
@@ -136,12 +111,10 @@ async function loadTasks(s) {
 }
 
 onRender(async (s) => {
-  clearInterval(tdTimer);
+  tdPoller.stop();
   if (!s.modules.tasks) return;
   await loadTasks(s);
-  tdTimer = setInterval(() => { if (document.visibilityState === "visible") loadTasks(S); }, 5 * 60 * 1000);
+  tdPoller.start();
 });
 $("task-more").addEventListener("click", () => { tdExpanded = !tdExpanded; loadTasks(S); });
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && S && S.modules.tasks) loadTasks(S); });
 
-if (typeof module !== "undefined") module.exports = { tdQuery, taskBucket, filterTasks, sortTasks, dayPlus };

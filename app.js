@@ -4,8 +4,7 @@
   await renderAll();
   syncPull();
   let lastSeen = S.meta.updatedAt;
-  chrome.storage.onChanged.addListener(async (ch, area) => {
-    if (area !== "local" || !ch.settings) return;
+  onStorage(["settings"], async (ch) => {
     const nv = ch.settings.newValue;
     if (!nv || (nv.meta && nv.meta.updatedAt === lastSeen)) return;
     lastSeen = nv.meta && nv.meta.updatedAt;

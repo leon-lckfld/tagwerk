@@ -26,14 +26,18 @@ const STEPS = [
   { // 0 Start
     title: "Willkommen bei Tagwerk",
     build(b) {
-      b.append(el("h1", "", "Willkommen bei Tagwerk"));
+      const logo = el("img", "ob-logo"); logo.alt = "Tagwerk";
+      logo.src = document.documentElement.dataset.tone === "light" ? "logo-hell.svg" : "logo-dunkel.svg";
+      b.append(logo, el("h1", "", "Willkommen bei Tagwerk"));
       b.append(el("p", "", "Dein neuer Tab mit Aufgaben, Terminen, Fokus-Timer und mehr. Die Einrichtung dauert etwa zwei Minuten, und du kannst alles später in den Einstellungen ändern."));
       const c = el("div", "ob-choices");
       const a = el("button", "ob-choice"); a.type = "button"; a.append(el("b", "", "Ich bin neu hier"), el("span", "", "Schritt für Schritt einrichten"));
       a.addEventListener("click", () => { mode = "new"; go(1); });
       const i = el("button", "ob-choice"); i.type = "button"; i.append(el("b", "", "Einstellungen importieren"), el("span", "", "Aus einer Tagwerk-Datei, zum Beispiel von einem anderen Profil"));
       i.addEventListener("click", () => { mode = "import"; go(100); });
-      c.append(a, i); b.append(c);
+      const fo = el("button", "ob-choice"); fo.type = "button"; fo.append(el("b", "", "Aus meinem Tagwerk-Ordner holen"), el("span", "", "Du hast schon einen Ordner mit verschlüsselten Tagwerk-Dateien, zum Beispiel unter Dokumente"));
+      fo.addEventListener("click", () => { mode = "folder"; go(101); });
+      c.append(a, i, fo); b.append(c);
     },
     hideNav: true,
   },
@@ -54,7 +58,7 @@ const STEPS = [
       for (const [id, p] of Object.entries(PERSONAS)) {
         const c = el("button", "ob-choice"); c.type = "button"; c.style.cssText = "display:block;width:100%;margin-bottom:8px";
         c.append(el("b", "", p.name), el("span", "", p.desc));
-        c.addEventListener("click", () => { applyPersona(D, id); applyTheme(D.appearance); say(`${p.name} gewählt.`); });
+        c.addEventListener("click", () => { applyPersona(D, id); applyTheme(D.appearance, D.background); say(`${p.name} gewählt.`); });
         b.append(c);
       }
     },
@@ -130,7 +134,7 @@ const STEPS = [
       const d = inp("date", it.date); d.addEventListener("input", () => { it.date = d.value; });
       const row = el("div", "row3"); row.style.gridTemplateColumns = "2fr 1fr"; row.append(field("Erster Countdown (Name)", l), field("Datum", d));
       b.append(row);
-      const k = inp("password", D.background.unsplashKey, "Access Key einfügen"); k.addEventListener("input", () => { D.background.unsplashKey = k.value.trim(); });
+      const k = inp("password", D.background.unsplashKey, "Access Key einfügen"); k.addEventListener("input", () => { D.background.unsplashKey = k.value.trim(); if (D.background.unsplashKey) D.background.mode = "unsplash"; });
       b.append(field("Unsplash Access Key für das Tagesbild", k, "Von unsplash.com/developers, kostenlos."));
     },
   },
@@ -150,10 +154,45 @@ const STEPS = [
         [",", "öffnet die Einstellungen"],
       ]) { const li = el("li"); const k = el("code", "", t[0]); li.append(k, " " + t[1]); ul.append(li); }
       b.append(ul);
-      b.append(el("p", "hint-text", "Die Kürzel gelten nur, wenn du nicht in einem Textfeld tippst, und sind in den Einstellungen änderbar. Dort findest du auch Export, Import, Sync zwischen Profilen und alle Filter."));
+      b.append(el("p", "hint-text", "Die Kürzel gelten nur, wenn du nicht in einem Textfeld tippst, und sind in den Einstellungen änderbar. Dort findest du auch Export, Import, den verschlüsselten Tagwerk-Ordner und alle Filter."));
     },
   },
 ];
+
+/* Weg über den Tagwerk-Ordner */
+function buildFolder(b) {
+  b.append(el("h2", "", "Aus dem Tagwerk-Ordner holen"));
+  b.append(el("p", "", "Wähle den Ordner, in dem deine Tagwerk-Dateien liegen, zum Beispiel Dokumente/Tagwerk. Tagwerk kann nicht von selbst in deinen Ordnern nachsehen, deshalb zeigst du ihn einmal."));
+  if (!ddSupported()) {
+    b.append(el("p", "hint-text", "Dein Browser blockiert den Ordnerzugriff. In Brave öffnest du brave://flags, aktivierst File System Access API und startest Brave neu. Alternativ geht der Weg über eine Einstellungsdatei."));
+    window.__doImport = async () => { say("Der Ordnerzugriff ist in diesem Browser nicht verfügbar."); return false; };
+    return;
+  }
+  const pw = inp("password", "", "Passwort für den Tagwerk-Ordner"); const pwf = field("Passwort", pw, "Das ist dein eigenes Passwort für die Dateien, kein Konto-Passwort. Es verlässt deinen Computer nicht."); pwf.hidden = true;
+  const st = el("div", "status");
+  let picked = null;
+  const pick = el("button", "ob-choice"); pick.type = "button"; pick.append(el("b", "", "Ordner wählen"), el("span", "", "Die Auswahl öffnet sich in Dokumenten"));
+  pick.addEventListener("click", async () => {
+    say("");
+    try {
+      picked = await ddPickAndRead();
+      const info = vaultInfo(picked.file);
+      if (!info.valid) { picked = null; say("In diesem Ordner liegt keine gültige Tagwerk-Datei."); return; }
+      pwf.hidden = !info.encrypted;
+      st.textContent = `Gefunden in ${picked.dir.name}.` + (info.encrypted ? " Die Dateien sind verschlüsselt, bitte Passwort eingeben." : "");
+    } catch (e) { if (e.name !== "AbortError") say(e.message); }
+  });
+  b.append(pick, st, pwf);
+  window.__doImport = async () => {
+    if (!picked) { say("Bitte zuerst den Ordner wählen."); return false; }
+    try {
+      const r = await vaultUnpack(picked.file, pw.value);
+      await saveSettings(r.settings);
+      await ddAdopt(picked.dir, pw.value);
+      return true;
+    } catch (e) { say(e.message === "PASSWORD_REQUIRED" ? "Bitte Passwort eingeben." : e.message === "WRONG_PASSWORD" ? "Falsches Passwort." : e.message); return false; }
+  };
+}
 
 /* Import-Weg */
 function buildImport(b) {
@@ -187,15 +226,15 @@ function buildImport(b) {
 
 function render() {
   const b = $("ob-step"); b.innerHTML = ""; say("");
-  const imp = stepNo === 100;
-  if (imp) buildImport(b); else STEPS[stepNo].build(b);
+  const imp = stepNo >= 100;
+  if (stepNo === 101) buildFolder(b); else if (imp) buildImport(b); else STEPS[stepNo].build(b);
   const total = STEPS.length - 1;
   $("ob-bar").style.width = imp ? "50%" : `${Math.round((stepNo / total) * 100)}%`;
   const s = imp ? null : STEPS[stepNo];
   $("ob-back").hidden = stepNo === 0;
   $("ob-skip").hidden = imp || !s || s.last || s.hideNav || STEPS[stepNo].title === "Name";
   $("ob-next").hidden = !!(s && s.hideNav);
-  $("ob-next").textContent = imp ? "Importieren" : s.last ? "Neuen Tab öffnen" : "Weiter";
+  $("ob-next").textContent = imp ? (stepNo === 101 ? "Übernehmen" : "Importieren") : s.last ? "Neuen Tab öffnen" : "Weiter";
 }
 function go(n) { stepNo = n; render(); window.scrollTo(0, 0); }
 
@@ -207,7 +246,7 @@ async function persist() { await saveSettings(D); }
 
 $("ob-next").addEventListener("click", async () => {
   say("");
-  if (stepNo === 100) { if (await window.__doImport()) await finish(); return; }
+  if (stepNo >= 100) { if (await window.__doImport()) await finish(); return; }
   const s = STEPS[stepNo];
   if (s.leave && !(await s.leave())) return;
   if (s.last) { await persist(); await finish(); return; }
@@ -219,6 +258,6 @@ $("ob-skip").addEventListener("click", () => {
   if (STEPS[stepNo].title === "Kalender") D.calendar.sources = []; // ohne Erlaubnis nichts übernehmen
   go(stepNo + 1);
 });
-$("ob-back").addEventListener("click", () => go(stepNo === 100 ? 0 : stepNo - 1));
+$("ob-back").addEventListener("click", () => go(stepNo >= 100 ? 0 : stepNo - 1));
 
-(async () => { D = await loadSettings(); applyTheme(D.appearance); render(); })();
+(async () => { D = await loadSettings(); applyTheme(D.appearance, D.background); render(); })();

@@ -2,7 +2,8 @@
 <html lang="de">
 <head>
   <meta charset="utf-8">
-  <title>Neuer Tab</title>
+  <title>Tagwerk</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="newtab.css">
 </head>
@@ -10,7 +11,10 @@
   <div id="bg"></div>
   <div id="shade"></div>
 
-  <!-- Fokus-Timer oben links -->
+  <!-- Raster: linke Spalte, Mitte, rechte Spalte. Leere Spalten fallen weg, nichts liegt übereinander. -->
+  <div id="layout">
+  <aside id="side-l" class="side">
+  <!-- Fokus-Timer -->
   <section id="focus" class="card focus" data-module="focus" data-collapsible="focus">
     <header>
       <span class="ttl">Fokus</span>
@@ -29,19 +33,28 @@
           <button id="focus-stop" title="Abbrechen">Stopp</button>
         </div>
       </div>
+      <button id="focus-expand" class="linkbtn" hidden>Fokusmodus öffnen</button>
       <button id="focus-stats" class="linkbtn">Statistik</button>
+      <button id="focus-breath" class="linkbtn" hidden>Atempause</button>
+      <button id="pl-start" class="linkbtn" hidden>♪ Spotify-Playlist starten</button>
       <a id="freedom" class="freedom" target="_blank" rel="noopener" hidden>Freedom öffnen</a>
     </div>
   </section>
-
-  <!-- Wetter oben rechts -->
-  <section id="weather" class="card weather" data-module="weather" data-collapsible="weather" hidden>
-    <header><span class="ttl">Wetter</span><button class="collapse" aria-label="Ein- oder ausklappen"></button></header>
-    <div class="body"><div id="weather-cards"></div></div>
-  </section>
+  </aside>
 
   <!-- Mitte -->
   <main>
+    <!-- Spotify: nur sichtbar, während etwas läuft -->
+    <div id="player" class="nowplaying" data-module="player" hidden>
+      <img id="pl-cover" alt="" referrerpolicy="no-referrer">
+      <div class="pl-text"><div id="pl-title"></div><div id="pl-artist"></div></div>
+      <div class="pl-btns">
+        <button id="pl-prev" aria-label="Zurück" title="Zurück">⏮</button>
+        <button id="pl-playpause" aria-label="Abspielen oder pausieren" title="Abspielen oder pausieren">⏸</button>
+        <button id="pl-next" aria-label="Weiter" title="Weiter">⏭</button>
+      </div>
+      <div class="pl-bar"><div id="pl-bar"></div></div>
+    </div>
     <div data-module="clock" class="center">
       <div id="clock"></div>
       <div id="date"></div>
@@ -72,8 +85,10 @@
       <section id="notes" class="card panel" data-module="notes" data-collapsible="notes">
         <header><span class="ttl">Notiz</span><button class="collapse" aria-label="Ein- oder ausklappen"></button></header>
         <div class="body">
-          <textarea id="note-text" rows="5" placeholder="Gedanke festhalten. Die erste Zeile wird der Titel."></textarea>
-          <div class="note-btns"><button id="note-joplin" class="primary" hidden>In Joplin speichern</button><button id="note-clear" class="linkbtn">Leeren</button></div>
+          <div class="seg note-seg"><button type="button" id="note-tab-edit" class="on">Schreiben</button><button type="button" id="note-tab-preview">Vorschau</button></div>
+          <textarea id="note-text" rows="5" placeholder="Gedanke festhalten. Markdown geht: # Titel, **fett**, - Liste, [ ] Aufgabe. Die erste Zeile wird der Titel."></textarea>
+          <div id="note-preview" class="md" tabindex="-1" hidden></div>
+          <div class="note-btns"><button id="note-joplin" class="primary" hidden>Joplin</button><button id="note-obsidian" class="primary" hidden>Obsidian</button><button id="note-clear" class="linkbtn">Leeren</button></div>
           <div id="note-hint" class="hint-text"></div>
           <div id="note-msg" class="status"></div>
         </div>
@@ -88,33 +103,68 @@
     </div>
   </main>
 
-  <!-- Spotify unten links -->
-  <section id="player" class="card player" data-module="player" data-collapsible="player">
-    <header><span class="ttl">Spotify</span><button class="collapse" aria-label="Ein- oder ausklappen"></button></header>
-    <div class="body">
-      <div id="pl-connect" hidden>
-        <button id="pl-connect-btn" class="primary">Mit Spotify verbinden</button>
-      </div>
-      <div id="pl-now" hidden>
-        <img id="pl-cover" alt="" referrerpolicy="no-referrer">
-        <div class="pl-text"><div id="pl-title"></div><div id="pl-artist"></div></div>
-        <div class="pl-bar"><div id="pl-bar"></div></div>
-        <div class="pl-btns">
-          <button id="pl-prev" aria-label="Zurück">⏮</button>
-          <button id="pl-playpause" aria-label="Abspielen oder pausieren">▶</button>
-          <button id="pl-next" aria-label="Weiter">⏭</button>
-        </div>
-      </div>
-      <div id="pl-idle" hidden>
-        <div class="muted">Nichts läuft gerade.</div>
-        <button id="pl-start" class="primary" hidden>Playlist starten</button>
-      </div>
-      <div id="pl-msg" class="status"></div>
-    </div>
+  <!-- Wetter: Orte nebeneinander. Auf sehr breiten Bildschirmen oben rechts, sonst als Leiste über der Uhr -->
+  <section id="weather" class="card weather" data-module="weather" data-collapsible="weather" hidden>
+    <header><span class="ttl">Wetter</span><button class="collapse" aria-label="Ein- oder ausklappen"></button></header>
+    <div class="body"><div id="weather-cards"></div></div>
   </section>
+  </div>
+
+  <!-- Fokusmodus -->
+  <div id="fm" hidden>
+    <button id="fm-min" class="fm-min" title="Zurück zur normalen Seite">Verkleinern</button>
+    <aside id="fm-side">
+      <div class="card fm-card"><div class="fm-h">Heute geschafft</div><div id="fm-daybody"></div></div>
+      <div id="fm-ev" class="card fm-card" hidden></div>
+    </aside>
+    <div class="fm-center">
+      <div id="fm-label" class="fm-label"></div>
+      <div class="fm-ring">
+        <svg viewBox="0 0 320 320" aria-hidden="true">
+          <circle class="trk" cx="160" cy="160" r="148"/>
+          <circle id="fm-arc" class="arc" cx="160" cy="160" r="148" transform="rotate(-90 160 160)"/>
+        </svg>
+        <div id="fm-time" class="fm-time">00:00</div>
+      </div>
+      <div id="fm-total" class="fm-total"></div>
+      <div class="f-btns fm-btns">
+        <button id="fm-pp">Pause</button>
+        <button id="fm-skip" title="Zum nächsten Schritt springen">Nächste</button>
+        <button id="fm-stop" title="Abbrechen">Stopp</button>
+        <button id="fm-breath" hidden>Atempause</button>
+      </div>
+      <div id="fm-task" class="fm-task"></div>
+      <button id="fm-plstart" class="linkbtn" hidden>♪ Spotify-Playlist starten</button>
+    </div>
+  </div>
+
+  <dialog id="breath">
+    <div id="breath-ask">
+      <h2>Kurze Atempause?</h2>
+      <p class="muted">Eine Minute ruhig atmen. Vier Sekunden ein, sechs Sekunden aus.</p>
+      <div class="dlg-btns"><button type="button" id="breath-yes" class="primary">Los</button><button type="button" id="breath-no">Nicht jetzt</button></div>
+    </div>
+    <div id="breath-go" hidden>
+      <div class="orb-wrap"><div id="breath-orb"></div></div>
+      <div id="breath-text" class="breath-text"></div>
+      <div id="breath-count" class="muted"></div>
+      <button type="button" id="breath-stop" class="linkbtn">Beenden</button>
+    </div>
+  </dialog>
+
+  <dialog id="ddpw">
+    <form method="dialog" id="ddpw-form">
+      <h2>Passwort für den Tagwerk-Ordner</h2>
+      <p class="muted">Es entschlüsselt nur die Dateien in deinem Ordner und ist kein Konto-Passwort. Tagwerk merkt es sich, bis du den Browser schließt.</p>
+      <p id="ddpw-msg" class="status"></p>
+      <input id="ddpw-input" type="password" autocomplete="current-password" required>
+      <div class="dlg-btns"><button type="submit" class="primary" value="ok">Entsperren</button><button type="button" id="ddpw-cancel">Abbrechen</button></div>
+    </form>
+  </dialog>
 
   <footer>
     <span id="credit"></span>
+    <span id="pl-msg" class="hint warn" hidden></span>
     <span id="update-hint" class="hint" hidden></span>
     <span id="sync-hint" class="hint warn" hidden></span>
     <button id="open-settings" class="gear" title="Einstellungen" aria-label="Einstellungen">⚙</button>
@@ -151,6 +201,7 @@
   <script src="spotify.js"></script>
   <script src="core.js"></script>
   <script src="clock.js"></script>
+  <script src="tasks-logic.js"></script>
   <script src="tasks.js"></script>
   <script src="events.js"></script>
   <script src="weather.js"></script>
@@ -158,13 +209,21 @@
   <script src="update.js"></script>
   <script src="focus.js"></script>
   <script src="player.js"></script>
+  <script src="datadir.js"></script>
   <script src="sync.js"></script>
   <script src="maintask.js"></script>
   <script src="qa.js"></script>
   <script src="countdown.js"></script>
+  <script src="md.js"></script>
   <script src="notes.js"></script>
+  <script src="fm.js"></script>
+  <script src="breath.js"></script>
   <script src="stats.js"></script>
   <script src="settings-ui.js"></script>
+  <script src="settings/look.js"></script>
+  <script src="settings/general.js"></script>
+  <script src="settings/time.js"></script>
+  <script src="settings/sources.js"></script>
   <script src="shortcuts.js"></script>
   <script src="app.js"></script>
 </body>

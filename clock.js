@@ -23,7 +23,7 @@ function dayIn(date, tz) {
 
 onRender(async (s) => {
   clearInterval(clockTimer);
-  if (!s.modules.clock) { document.title = document.title || "Neuer Tab"; return; }
+  if (!s.modules.clock) { document.title = document.title || "Tagwerk"; return; }
   const c = s.clock;
   const world = $("worldclocks");
   world.innerHTML = "";

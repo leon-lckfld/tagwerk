@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>Tagwerk – Tests</title>
+  <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  <style>
+    body { font: 14px/1.45 system-ui, "Segoe UI", sans-serif; margin: 24px; background: #11151d; color: #e8ecf3; }
+    h1 { font-size: 1.3rem; margin: 0 0 4px; }
+    #sum { margin: 0 0 16px; font-weight: 600; }
+    #sum.ok { color: #6ee7a8; } #sum.bad { color: #ff8a8a; }
+    .grp { margin: 14px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: #8fa3bf; }
+    .t { padding: 2px 0; } .t.ok::before { content: "✓ "; color: #6ee7a8; } .t.bad::before { content: "✗ "; color: #ff8a8a; }
+    .t pre { margin: 2px 0 6px 18px; color: #ffb3b3; white-space: pre-wrap; }
+    #scratch { position: absolute; left: -9999px; }
+  </style>
+</head>
+<body>
+  <h1>Tagwerk – automatische Tests</h1>
+  <p id="sum">Läuft …</p>
+  <div id="out"></div>
+  <div id="scratch"></div>
+  <!-- Geprüft wird nur Logik ohne Netz. Die Seite öffnest du in der installierten Erweiterung über
+       chrome-extension://<ID>/tests/index.html (die ID steht unter chrome://extensions). -->
+  <script src="../settings-core.js"></script>
+  <script src="../themes.js"></script>
+  <script src="../plan.js"></script>
+  <script src="../vault.js"></script>
+  <script src="../ical.js"></script>
+  <script src="../md.js"></script>
+  <script src="../core.js"></script>
+  <script src="../tasks-logic.js"></script>
+  <script src="../update.js"></script>
+  <script src="tests.js"></script>
+</body>
+</html>

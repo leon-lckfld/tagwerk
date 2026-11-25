@@ -1,7 +1,8 @@
 /* Termine des Tages aus beliebigen iCal-Links (Google, Proton, Outlook, Nextcloud, ...), nur lesend */
 const ICAL_TTL = 10 * 60 * 1000;
 const CAL_COLORS = ["#6ab0ff", "#ffb347", "#7ddc9a", "#d896ff", "#ff8a8a"];
-let evTimer = null;
+const evPoller = poller(5 * 60 * 1000, () => { if (S && S.modules.events) loadEvents(S); });
+let evAll = []; // Termine von heute, auch für den Fokusmodus
 
 /* webcal:// ist nur eine andere Schreibweise für https:// */
 function normalizeIcalUrl(u) {
@@ -44,7 +45,7 @@ function renderEvents(events, errors, s) {
   list.innerHTML = "";
   const view = s.calendar.view;
   const now = Date.now();
-  const fmt = (ms) => new Date(ms).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+  const fmt = hhmm;
   const multi = s.calendar.sources.length > 1;
   $("events").dataset.view = view;
   for (const e of events.slice(0, 15)) {
@@ -86,13 +87,14 @@ async function loadEvents(s) {
   }));
   const shown = events.filter((e) => !(s.calendar.hideAllDay && e.allDay));
   shown.sort((a, b) => (b.allDay - a.allDay) || a.start - b.start);
+  evAll = shown;
+  if (typeof fmRefresh === "function") fmRefresh();
   renderEvents(shown, errors, s);
 }
 
 onRender(async (s) => {
-  clearInterval(evTimer);
+  evPoller.stop();
   if (!s.modules.events) return;
   await loadEvents(s);
-  evTimer = setInterval(() => { if (document.visibilityState === "visible") loadEvents(S); }, 5 * 60 * 1000);
+  evPoller.start();
 });
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && S && S.modules.events) loadEvents(S); });

@@ -23,7 +23,7 @@ const SHORTCUT_ACTIONS = {
   },
   settings: () => openSettings(),
   quickAdd: () => { uncollapse("tasks"); const i = $("qa-input"); if (!$("qa-form").hidden) i.focus(); },
-  note: () => { uncollapse("notes"); $("note-text").focus(); },
+  note: () => { uncollapse("notes"); setNoteView("edit"); $("note-text").focus(); },
   mainTask: () => { const i = $("main-input"); if (i) i.focus(); },
   stats: () => showStats(),
 };

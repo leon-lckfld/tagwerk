@@ -1,6 +1,8 @@
 /* Statistik der abgeschlossenen Fokus-Sessions */
 async function showStats() {
-  const { focusLog = {} } = await store.get("focusLog");
+  const { focusLog: mine = {}, statsOthers = {} } = await store.get(["focusLog", "statsOthers"]);
+  const focusLog = { ...mine };
+  for (const [d, x] of Object.entries(statsOthers.log || {})) { const c = focusLog[d] || { s: 0, m: 0 }; focusLog[d] = { s: c.s + x.s, m: c.m + x.m }; }
   const body = $("stats-body");
   body.innerHTML = "";
   const day = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return localDay(d); };

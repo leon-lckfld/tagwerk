@@ -1,28 +1,36 @@
-/* Tagesbild von Unsplash, einmal pro Tag */
-function applyBg(img) {
-  if (!img) return;
-  $("bg").style.backgroundImage = `url("${img.url}")`;
+/* Hintergrund: Farbthema, eigene Farbe, Tagesbild von Unsplash (einmal pro Tag) oder eigenes Bild.
+   Thema und Farbe setzt applyTheme() über --bg, hier geht es nur um Fotos. */
+let bgSeq = 0;
+
+function setPhoto(url, img) {
+  $("bg").style.backgroundImage = url ? `url("${url}")` : "";
+  $("shade").hidden = !url; // Die Abdunklung braucht es nur über Fotos
   const credit = $("credit");
-  credit.innerHTML = "";
+  credit.textContent = "";
+  if (!img) return;
   const a = el("a", "", `Foto: ${img.author} / Unsplash`);
-  a.href = img.link; a.target = "_blank"; a.rel = "noopener";
+  a.href = safeHttpUrl(img.link); a.target = "_blank"; a.rel = "noopener";
   credit.append(a);
 }
 
-onRender(async (s) => {
+/* allowFetch = false für die Vorschau im Einstellungsdialog: dann nur, was schon im Speicher liegt */
+async function paintBackground(s, allowFetch = true) {
+  const seq = ++bgSeq;
   const b = s.background;
-  if (b.useCustom) {
+  if (b.mode === "image") {
     const { customBg } = await store.get("customBg");
-    if (customBg) { $("bg").style.backgroundImage = `url("${customBg}")`; $("credit").textContent = ""; return; }
+    if (seq === bgSeq) setPhoto(customBg || "", null);
+    return;
   }
-  if (!b.enabled) { $("bg").style.backgroundImage = ""; $("credit").textContent = ""; return; }
+  if (b.mode !== "unsplash") { setPhoto("", null); return; }
   const { bgCache } = await store.get("bgCache");
-  if (bgCache) applyBg(bgCache);
-  if (!b.unsplashKey) return;
+  if (seq !== bgSeq) return;
+  if (bgCache) setPhoto(bgCache.url, bgCache); else setPhoto("", null);
+  if (!allowFetch || !b.unsplashKey) return;
   if (bgCache && bgCache.date === localDay() && bgCache.query === b.query && bgCache.keyTail === b.unsplashKey.slice(-6)) return;
   try {
     const q = encodeURIComponent(b.query || "landscape nature");
-    const res = await fetch(`https://api.unsplash.com/photos/random?orientation=landscape&query=${q}&client_id=${b.unsplashKey}`);
+    const res = await fetch(`https://api.unsplash.com/photos/random?orientation=landscape&query=${q}&client_id=${encodeURIComponent(b.unsplashKey)}`);
     if (!res.ok) throw new Error(res.status);
     const p = await res.json();
     const img = {
@@ -31,11 +39,13 @@ onRender(async (s) => {
       link: p.links.html + "?utm_source=tagwerk&utm_medium=referral",
     };
     await store.set({ bgCache: img });
-    applyBg(img);
+    if (seq === bgSeq) setPhoto(img.url, img);
     // Unsplash-Richtlinie: Die Nutzung eines Fotos wird per Download-Ping gemeldet
     if (p.links.download_location) {
       const sep = p.links.download_location.includes("?") ? "&" : "?";
-      fetch(`${p.links.download_location}${sep}client_id=${b.unsplashKey}`).catch(() => {});
+      fetch(`${p.links.download_location}${sep}client_id=${encodeURIComponent(b.unsplashKey)}`).catch(() => {});
     }
   } catch (e) { console.warn("Unsplash fehlgeschlagen", e); }
-});
+}
+
+onRender((s) => paintBackground(s));

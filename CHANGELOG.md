@@ -1,5 +1,27 @@
 # Änderungsprotokoll
 
+## 0.8.0
+- Fokusmodus: Beim Start einer Session wechselt die Seite in eine ruhige Ansicht mit großem Ring-Timer, Aufgabe, Tagesbilanz, nächstem Termin und Spotify
+- Aufgabe festhalten: Während einer Session erst nach dem Abhaken eine neue wählen, Auswahl aus Todoist direkt im Fokusmodus
+- Atempause (standardmäßig aus): auf Knopfdruck oder als Vorschlag nach jeder Session
+- Notizen in Markdown mit Vorschau, Speichern nach Obsidian (in einen Ordner schreiben oder per Link) zusätzlich zu Joplin
+- Tagwerk-Ordner: Einstellungen und Fokus-Statistik verschlüsselt in einem Ordner auf dem Computer, ersetzt die einzelne Sync-Datei. Einführung kann direkt aus diesem Ordner einrichten
+- Neues Raster ohne Überlappung: Fokus links, Mitte, Wetter rechts oder über der Uhr. Abgeschaltete Elemente machen Platz, bei schmalen Fenstern rutscht alles untereinander
+- Spotify als schmale Leiste oben in der Mitte, nur sichtbar, solange etwas läuft. Playlist-Start im Fokus-Kasten, Verbinden in den Einstellungen
+- Wetter wieder kompakt und nebeneinander: auf sehr breiten Bildschirmen oben rechts, sonst als Leiste über der Uhr
+- Notiz bleibt einzeilig und öffnet sich erst beim Hineinklicken
+- Hintergrund wählbar: Farbthema, eigene Farbe (Palette, HEX, RGB, HSL, Farbnamen), Tagesbild oder eigenes Bild, mit Live-Vorschau
+- Farbthemen und Stil-Vorlagen stellen den Hintergrund mit um. Fußball zeigt ein Spielfeld, Minimal ist weiß
+- Sport-Schrift nur noch für Uhr und Überschriften, Texte und Einstellungen bleiben lesbar
+- Erledigte Aufgaben des Tages werden lokal für die Tagesbilanz gezählt
+- Neues Logo und App-Symbol (Erweiterung, Tab, Einführung), im Tab steht jetzt „Tagwerk“
+- DM Sans, die Schrift aus dem Logo, ist die Standardschrift. Sie liegt der Erweiterung bei und wird nicht aus dem Internet geladen
+- Tagwerk-Ordner schneller: Der Schlüssel aus dem Passwort wird nur einmal pro Browsersitzung berechnet statt bei jedem neuen Tab mehrfach. Beim Tab-Wechsel wird höchstens einmal pro Minute abgeglichen
+- Das Ordner-Passwort wird in einem eigenen Dialog mit verdeckter Eingabe abgefragt. Passt ein gespeichertes Passwort nicht, fragt Tagwerk jetzt nach einem neuen
+- Spotify wird nur noch alle 30 Sekunden abgefragt, solange nichts läuft (bei laufender Musik weiter alle 5 Sekunden). Beim Start einer Fokus-Session fragt Tagwerk gleich nach
+- Automatische Tests im Browser (tests/index.html) für Einstellungen, Verschlüsselung, Markdown, Fokus-Plan, Kalender, Aufgabenfilter, Farben und Versionsvergleich
+- Intern aufgeräumt: Verschlüsselung an einer Stelle, Timer und Listener zentral in core.js, Stylesheet nach Bereichen gegliedert, Einstellungsdialog in Reiter-Dateien (settings/) aufgeteilt, Aufgabenlogik getrennt (tasks-logic.js)
+
 ## 0.7.0
 - Acht Farbthemen und ein frei einstellbares eigenes Thema
 - Fünf Schriftarten (nur Systemschriften)
