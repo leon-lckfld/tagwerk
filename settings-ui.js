@@ -101,18 +101,22 @@ function rowInput(item, key, placeholder, cls = "") {
 /* ---------- Reiter ---------- */
 const TABS = [
   ["general", "Allgemein"], ["design", "Design"], ["clock", "Uhr"], ["tasks", "Aufgaben"], ["calendar", "Kalender"],
-  ["weather", "Wetter"], ["focus", "Fokus und Sounds"], ["music", "Musik"], ["notes", "Notizen"], ["countdown", "Countdown"],
+  ["weather", "Wetter"], ["focus", "Fokus und Sounds"], ["countdown", "Countdown"],
   ["background", "Hintergrund"], ["shortcuts", "Tastenkürzel"], ["data", "Daten und Ordner"],
 ];
-const MODULES = [["clock", "Uhr und Begrüßung"], ["main", "Hauptaufgabe des Tages"], ["countdown", "Countdowns"], ["tasks", "Aufgaben"], ["notes", "Notiz"], ["events", "Termine"], ["weather", "Wetter"], ["focus", "Fokus-Timer"], ["player", "Spotify-Player"]];
+const MODULES = [["clock", "Uhr und Begrüßung"], ["main", "Hauptaufgabe des Tages"], ["countdown", "Countdowns"], ["tasks", "Aufgaben"], ["events", "Termine"], ["weather", "Wetter"], ["focus", "Fokus-Timer"]];
 const tzList = () => { try { return Intl.supportedValuesOf("timeZone"); } catch (e) { return []; } };
 
 /* Inhalt je Reiter: BUILD.<id> = function (b) { … } in settings/look.js, general.js, time.js, sources.js */
 const BUILD = {};
 
 /* ---------- Dialog ---------- */
+/* Zeichnet den Reiter neu. Bleibt man im selben Reiter (z. B. nach einem Klick auf ein Farbthema),
+   bleibt auch die Scrollposition erhalten. Nur beim Reiterwechsel und beim Öffnen geht es nach oben. */
+let drawnTab = null;
 function draw() {
   const nav = $("tabs"), body = $("tab-body");
+  const keep = drawnTab === curTab ? body.scrollTop : 0;
   nav.innerHTML = "";
   for (const [k, t] of TABS) {
     const b = el("button", k === curTab ? "on" : "", t);
@@ -122,13 +126,15 @@ function draw() {
   }
   body.innerHTML = "";
   BUILD[curTab](body);
-  body.scrollTop = 0;
+  body.scrollTop = keep;
+  drawnTab = curTab;
 }
 
 async function openSettings() {
   D = await loadSettings();
   D0 = structuredClone(D);
   $("save-msg").textContent = "";
+  drawnTab = null;
   draw();
   $("settings").showModal();
 }

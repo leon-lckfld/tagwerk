@@ -1,4 +1,4 @@
-/* Einstellungen, Reiter für Datenquellen: Aufgaben (Todoist), Kalender, Wetter, Musik (Spotify), Notizen (Joplin, Obsidian) */
+/* Einstellungen, Reiter für Datenquellen: Aufgaben (Todoist), Kalender, Wetter */
 
 BUILD.tasks = function (b) {
   b.append(field("Todoist API-Token", text("tasks.token", { type: "password", placeholder: "Todoist, Einstellungen, Integrationen, Entwickler" })));
@@ -54,72 +54,3 @@ BUILD.weather = function (b) {
   b.append(check("weather.sun", "Sonnenaufgang und Sonnenuntergang anzeigen"));
   b.append(listEditor("weather.places", 3, (it) => [rowInput(it, "query", "Ort", "wide")], () => ({ query: "", name: "", lat: 0, lon: 0 }), "+ Ort hinzufügen"));
 };
-
-
-BUILD.music = function (b) {
-  b.append(note("Für Spotify brauchst du Premium und eine eigene App im Spotify Developer Dashboard. Die Anleitung steht in der README."));
-  b.append(field("Spotify Client-ID", text("music.clientId", { type: "password" })));
-  const redirect = (() => { try { return chrome.identity.getRedirectURL(); } catch (e) { return ""; } })();
-  const r = document.createElement("input"); r.type = "text"; r.readOnly = true; r.value = redirect;
-  r.addEventListener("focus", () => r.select());
-  b.append(field("Redirect-URI (bei Spotify eintragen)", r));
-  b.append(field("Playlist (Link oder URI)", text("music.playlist", { placeholder: "https://open.spotify.com/playlist/…" })));
-  b.append(check("music.playOnFocus", "Musik starten, wenn eine Fokus-Session beginnt"));
-  b.append(check("music.pauseOnBreak", "Musik pausieren in Pausen und am Ende"));
-  b.append(check("music.shuffle", "Zufällige Reihenfolge"));
-  const msg = el("span", "status");
-  const row = el("div", "inline");
-  row.append(
-    button("Verbinden", async () => { msg.textContent = ""; try { await updateSettings((s) => { s.music.clientId = D.music.clientId; }); await spLogin(); msg.textContent = "Verbunden."; renderAll(); } catch (e) { msg.textContent = e.message; } }),
-    button("Trennen", async () => { await spLogout(); msg.textContent = "Getrennt."; renderAll(); }),
-    msg);
-  b.append(row);
-};
-
-
-BUILD.notes = function (b) {
-  b.append(note("Notizen entstehen im Notiz-Kasten auf der Startseite. Mit Joplin verbindest du sie so: Öffne Joplin am Computer, dann Extras, Optionen, Web Clipper, und schalte den Web-Clipper-Dienst ein. Unter Erweiterte Optionen findest du den Autorisierungs-Token. Joplin muss laufen, wenn du eine Notiz sendest. Joplin synchronisiert sie anschließend wie gewohnt mit deinen anderen Geräten. Der Kontakt bleibt auf deinem Computer (127.0.0.1)."));
-  b.append(field("Joplin Autorisierungs-Token", text("joplin.token", { type: "password" })));
-  b.append(field("Port", number("joplin.port", 1, 65535), "Standard ist 41184. Joplin sucht selbst nach einem freien Port, wenn dieser belegt ist."));
-  const msg = el("span", "status");
-  const sel = document.createElement("select");
-  const fill = (list) => {
-    sel.innerHTML = "";
-    const o0 = document.createElement("option"); o0.value = ""; o0.textContent = "Standard-Notizbuch von Joplin"; sel.append(o0);
-    for (const f of list) { const o = document.createElement("option"); o.value = f.id; o.textContent = f.title; sel.append(o); }
-    sel.value = D.joplin.folderId;
-    if (sel.value !== D.joplin.folderId && D.joplin.folderId) { const o = document.createElement("option"); o.value = D.joplin.folderId; o.textContent = D.joplin.folderName || D.joplin.folderId; sel.append(o); sel.value = D.joplin.folderId; }
-  };
-  fill([]);
-  sel.addEventListener("change", () => { D.joplin.folderId = sel.value; D.joplin.folderName = sel.value ? sel.options[sel.selectedIndex].textContent : ""; });
-  const row = el("div", "inline");
-  row.append(button("Notizbücher laden", async () => {
-    msg.textContent = "Lade …";
-    try { fill(await jpFolders(D)); msg.textContent = ""; }
-    catch (e) { msg.textContent = "Joplin nicht erreichbar oder Token falsch. Läuft Joplin mit eingeschaltetem Web Clipper?"; }
-  }), msg);
-  b.append(field("Notizbuch", sel), row);
-
-  b.append(section("Obsidian"));
-  b.append(note("Zwei Wege. Ordner: Tagwerk schreibt die Notiz als Markdown-Datei direkt in einen Ordner deiner Wahl, zum Beispiel in deinen Vault. Dafür muss dein Browser den Ordnerzugriff erlauben (in Brave: brave://flags, File System Access API). Obsidian-Link: Tagwerk öffnet Obsidian, und Obsidian legt die Notiz selbst an. Das klappt ohne Sonderrechte, ist aber für lange Notizen ungeeignet."));
-  b.append(field("Speichern in Obsidian", select("notes.obsidian", [["off", "Aus"], ["folder", "In einen Ordner schreiben"], ["uri", "Über Obsidian-Link öffnen"]], () => draw())));
-  if (D.notes.obsidian === "folder") {
-    const nm = el("span", "status");
-    const refresh = async () => { const h = await ddGet("obsidian").catch(() => null); nm.textContent = h ? `Gewählt: ${h.name}` : "Noch kein Ordner gewählt."; };
-    refresh();
-    const row2 = el("div", "inline");
-    row2.append(button("Ordner wählen", async () => {
-      try { const h = await showDirectoryPicker({ id: "obsidian", mode: "readwrite", startIn: "documents" }); await ddSet("obsidian", h); refresh(); }
-      catch (e) { if (e.name !== "AbortError") nm.textContent = "Ordnerzugriff nicht möglich: " + e.message; }
-    }), nm);
-    b.append(field("Zielordner", row2, "Wähle am besten deinen Vault oder direkt einen Ordner darin."));
-    b.append(field("Unterordner (optional)", text("notes.folder", { placeholder: "z. B. Inbox/Tagwerk" }), "Wird im gewählten Ordner angelegt, falls er fehlt."));
-  }
-  if (D.notes.obsidian === "uri") {
-    b.append(field("Name des Vaults", text("notes.vault", { placeholder: "z. B. Claude" }), "Genau so, wie der Vault in Obsidian heißt."));
-    b.append(field("Ordner im Vault (optional)", text("notes.folder", { placeholder: "z. B. Inbox" })));
-  }
-  if (D.notes.obsidian !== "off") b.append(check("notes.frontmatter", "Kopfzeile mit Datum und Quelle (YAML) einfügen"));
-};
-
-

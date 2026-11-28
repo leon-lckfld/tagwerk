@@ -23,6 +23,22 @@ test("leere Eingabe ergibt vollständige Standardwerte", () => {
   eq(s.v, SETTINGS_VERSION); eq(s.appearance.theme, "dark"); eq(s.focus.focusMin, 25); eq(s.background.mode, "unsplash");
   eq(Object.keys(s.modules).sort(), Object.keys(DEFAULT_SETTINGS.modules).sort());
 });
+test("0.9: versteckte Elemente werden ausgeschaltet, Symbolleiste, Spotify und Notizen entfallen", () => {
+  const m = migrateSettings({
+    v: 1, modules: { clock: true, main: true, tasks: true, events: true, weather: false, focus: true },
+    dock: { clock: "shown", main: "shown", tasks: "hidden", events: "shown", weather: "shown", focus: "hidden" },
+    music: { clientId: "x" }, notes: { obsidian: "uri" }, joplin: { token: "t" },
+  });
+  eq(m.obj.v, 2);
+  const s = sanitizeSettings(m.obj);
+  eq([s.modules.clock, s.modules.main, s.modules.tasks, s.modules.events, s.modules.weather, s.modules.focus], [true, true, false, true, false, false]);
+  ok(!("dock" in s) && !("music" in s) && !("notes" in s) && !("joplin" in s));
+  ok(!("player" in s.modules) && !("notes" in s.modules));
+});
+test("0.8 ohne Symbolleiste: Auswahl bleibt wie sie war", () => {
+  const s = sanitizeSettings(migrateSettings({ v: 1, modules: { tasks: true, events: false } }).obj);
+  eq([s.modules.tasks, s.modules.events, s.modules.weather], [true, false, true]);
+});
 test("unsinnige Werte werden begrenzt oder ersetzt", () => {
   const s = sanitizeSettings({ focus: { focusMin: 9999, breakMin: -3, sessions: "abc" }, appearance: { theme: "gibtsnicht", font: 7 }, tasks: { max: "x", priorities: [9, 4, 4, "2"] } });
   eq(s.focus.focusMin, 180); eq(s.focus.breakMin, 1); eq(s.focus.sessions, DEFAULT_SETTINGS.focus.sessions);
@@ -51,9 +67,9 @@ test("ältere Versionen lesen weiter enabled/useCustom", () => {
   eq([b.enabled, b.useCustom], [false, true]);
 });
 test("Migration aus den losen Werten von 0.1 bis 0.4", () => {
-  const m = migrateSettings({ v: 0, name: "Leon", todoistToken: "abc", pomoCfg: { focusMin: 50, rounds: 3 }, spPlay: false });
+  const m = migrateSettings({ v: 0, name: "Leon", todoistToken: "abc", pomoCfg: { focusMin: 50, rounds: 3 } });
   const s = sanitizeSettings(m.obj);
-  eq(s.general.name, "Leon"); eq(s.tasks.token, "abc"); eq(s.focus.focusMin, 50); eq(s.focus.sessions, 3); eq(s.music.playOnFocus, false);
+  eq(s.general.name, "Leon"); eq(s.tasks.token, "abc"); eq(s.focus.focusMin, 50); eq(s.focus.sessions, 3);
 });
 test("Dateien neuerer Versionen werden erkannt", () => {
   eq(migrateSettings({ v: SETTINGS_VERSION + 1 }).newer, true);
@@ -99,24 +115,6 @@ test("Statistik-Datei versiegeln und öffnen", async () => {
   const f = await vaultSeal({ profiles: { a: { log: { "2026-11-25": { s: 2, m: 50 } } } } }, PW, "stats", 1, vaultSaltOf(packed));
   eq((await vaultOpen(f, PW, "stats")).profiles.a.log["2026-11-25"].m, 50);
   await throwsMsg(() => vaultOpen(f, PW, "anderes"), "Unbekanntes Dateiformat.");
-});
-
-/* ---------- Markdown ---------- */
-group("Markdown");
-const md = (src) => { const root = document.createElement("div"); renderMarkdown(src, root); return root; };
-test("Überschrift, fett, Liste, Aufgabe, Code", () => {
-  const r = md("# Titel\n**fett** und *kursiv*\n- eins\n- [x] erledigt\n```\ncode\n```");
-  eq(r.querySelector("h2").textContent, "Titel"); eq(r.querySelector("strong").textContent, "fett"); eq(r.querySelector("em").textContent, "kursiv");
-  eq(r.querySelectorAll("li").length, 2); eq(r.querySelector("li.md-task input").checked, true); eq(r.querySelector("pre code").textContent, "code");
-});
-test("HTML wird nie ausgeführt, nur als Text gezeigt", () => {
-  const r = md('<img src=x onerror="alert(1)"> <script>alert(2)</script>');
-  eq(r.querySelectorAll("img, script").length, 0); ok(r.textContent.includes("<img"), "Text fehlt");
-});
-test("nur http(s)-Links werden zu Links", () => {
-  const r = md("[gut](https://example.org) [böse](javascript:alert(1))");
-  const links = r.querySelectorAll("a");
-  eq(links.length, 1); eq(links[0].href, "https://example.org/"); eq(links[0].rel, "noopener");
 });
 
 /* ---------- Fokus-Plan ---------- */

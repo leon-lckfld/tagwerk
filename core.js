@@ -78,9 +78,10 @@ let S = null;
 const renderers = [];
 function onRender(fn) { renderers.push(fn); }
 
+/* Elemente sind ein- oder ausgeschaltet (Einstellungen, Allgemein). Ausgeschaltete verschwinden ganz. */
 function applyModules() {
-  for (const [k, on] of Object.entries(S.modules)) {
-    $$(`[data-module="${k}"]`).forEach((n) => n.classList.toggle("off", !on));
+  for (const k of Object.keys(S.modules)) {
+    $$(`[data-module="${k}"]`).forEach((n) => n.classList.toggle("off", !S.modules[k]));
   }
 }
 
@@ -91,7 +92,6 @@ async function renderAll() {
   for (const r of renderers) {
     try { await r(S); } catch (e) { console.error("Render-Fehler", e); }
   }
-  applyCollapse();
 }
 
 /* Einstellungen ändern und speichern. Der Rückgabewert ist der gespeicherte Stand. */
@@ -103,21 +103,3 @@ async function updateSettings(mutator) {
   return S;
 }
 
-/* ---------- Einklappen ---------- */
-let uiState = { collapsed: {} };
-async function loadUi() {
-  const { ui } = await store.get("ui");
-  uiState = ui && ui.collapsed ? ui : { collapsed: {} };
-}
-function applyCollapse() {
-  $$("[data-collapsible]").forEach((n) => n.classList.toggle("collapsed", !!uiState.collapsed[n.dataset.collapsible]));
-}
-document.addEventListener("click", (e) => {
-  const b = e.target.closest(".collapse");
-  if (!b) return;
-  const host = b.closest("[data-collapsible]");
-  const key = host.dataset.collapsible;
-  uiState.collapsed[key] = !uiState.collapsed[key];
-  store.set({ ui: uiState });
-  applyCollapse();
-});

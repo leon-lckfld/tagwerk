@@ -15,10 +15,31 @@ function fmtClock(date, tz, c, withSeconds) {
   }).format(date);
 }
 function hourIn(date, tz) {
-  return Number(new Intl.DateTimeFormat("de-DE", { timeZone: tzOrUndef(tz), hour: "numeric", hourCycle: "h23" }).format(date));
+  // Über formatToParts, weil "de-DE" nur die Stunde als "22 Uhr" formatiert
+  const part = new Intl.DateTimeFormat("de-DE", { timeZone: tzOrUndef(tz), hour: "numeric", hourCycle: "h23" }).formatToParts(date).find((p) => p.type === "hour");
+  return part ? Number(part.value) % 24 : date.getHours();
 }
 function dayIn(date, tz) {
   return new Intl.DateTimeFormat("en-CA", { timeZone: tzOrUndef(tz), year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
+}
+
+/* Begrüßung je nach Tageszeit. Innerhalb eines Tagesabschnitts wechselt die Formulierung von Tag zu Tag,
+   bleibt aber den ganzen Tag gleich (kein Flackern beim Sekundentakt). Ein "?" am Ende macht eine Frage daraus. */
+const GREETINGS = [
+  [5, ["Gute Nacht", "Noch wach?", "Späte Stunde"]],
+  [9, ["Guten Morgen", "Moin", "Schönen guten Morgen"]],
+  [12, ["Schönen Vormittag", "Guten Morgen", "Hallo"]],
+  [14, ["Mahlzeit", "Schöne Mittagszeit", "Hallo"]],
+  [18, ["Schönen Nachmittag", "Guten Tag", "Hallo"]],
+  [22, ["Guten Abend", "Schönen Abend", "Feierabend in Sicht?"]],
+  [24, ["Gute Nacht", "Schönen späten Abend", "Noch wach?"]],
+];
+function greetingFor(hour, day, name) {
+  const list = (GREETINGS.find(([until]) => hour < until) || GREETINGS[GREETINGS.length - 1])[1];
+  const n = Number(String(day).replace(/\D/g, "")) || 0;
+  const text = list[n % list.length];
+  const ask = text.endsWith("?"), base = ask ? text.slice(0, -1) : text;
+  return name ? `${base}, ${name}${ask ? "?" : "."}` : `${base}${ask ? "?" : "."}`;
 }
 
 onRender(async (s) => {
@@ -38,8 +59,7 @@ onRender(async (s) => {
     const now = new Date();
     $("clock").textContent = fmtClock(now, c.tz, c, c.seconds);
     const h = hourIn(now, c.tz);
-    const part = h < 5 ? "Gute Nacht" : h < 11 ? "Guten Morgen" : h < 18 ? "Guten Tag" : "Guten Abend";
-    $("greeting").textContent = s.general.name ? `${part}, ${s.general.name}.` : `${part}.`;
+    $("greeting").textContent = greetingFor(h, dayIn(now, c.tz), s.general.name);
     $("date").hidden = !c.date;
     if (c.date) {
       $("date").textContent = new Intl.DateTimeFormat("de-DE", {

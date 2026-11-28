@@ -7,7 +7,7 @@
    - Neuere Stände werden nur mit den Feldern gelesen, die diese Version kennt.
    - sanitizeSettings() füllt fehlende Felder mit Standardwerten und verwirft Unbekanntes. */
 
-const SETTINGS_VERSION = 1;
+const SETTINGS_VERSION = 2;
 const SOUND_IDS = ["none", "bell", "chime", "gong", "ping", "digital", "soft", "fanfare"];
 const TASK_SCOPES = ["overdue", "today", "tomorrow", "week", "nodate"];
 const CAL_VIEWS = ["full", "normal", "compact"];
@@ -17,7 +17,7 @@ const DEFAULT_SETTINGS = {
   v: SETTINGS_VERSION,
   meta: { updatedAt: 0 },
   general: { name: "", updateCheck: true },
-  modules: { clock: true, main: true, tasks: true, events: true, weather: true, focus: true, player: true, notes: true, countdown: true },
+  modules: { clock: true, main: true, tasks: true, events: true, weather: true, focus: true, countdown: true },
   clock: { tz: "", hour24: true, seconds: false, date: true, world: [] },
   background: { mode: "unsplash", color: "#ffffff", unsplashKey: "", query: "" },
   tasks: {
@@ -27,9 +27,7 @@ const DEFAULT_SETTINGS = {
   calendar: { sources: [], hideAllDay: false, view: "normal" },
   weather: { places: [], sun: true },
   countdown: { items: [] },
-  notes: { obsidian: "off", vault: "", folder: "", frontmatter: true },
-  joplin: { token: "", port: 41184, folderId: "", folderName: "" },
-  shortcuts: { focusToggle: "F", settings: ",", quickAdd: "T", note: "N", mainTask: "H", stats: "I" },
+  shortcuts: { focusToggle: "F", settings: ",", quickAdd: "T", mainTask: "H", stats: "I" },
   focus: {
     mode: "sessions", sessions: 4, totalMin: 120,
     focusMin: 25, breakMin: 5, longBreakMin: 15, longEvery: 0,
@@ -39,7 +37,6 @@ const DEFAULT_SETTINGS = {
     focusMode: true, breathing: "off", lockTask: true,
   },
   appearance: { theme: "dark", font: "theme", custom: { bg1: "#1b2230", bg2: "#2b3a55", fg: "#ffffff", accent: "#7cc4ff", tone: "dark" } },
-  music: { clientId: "", playlist: "", playOnFocus: true, pauseOnBreak: true, shuffle: false },
 };
 
 const THEME_IDS = ["dark", "light", "hacker", "cleangirl", "football", "minimal", "ocean", "sunset", "custom"];
@@ -65,8 +62,8 @@ function sanitizeSettings(raw) {
   const r = _isObj(raw) ? raw : {};
   const sec = (k) => (_isObj(r[k]) ? r[k] : {});
   const meta = sec("meta"), g = sec("general"), m = sec("modules"), c = sec("clock"), b = sec("background"),
-    t = sec("tasks"), cal = sec("calendar"), w = sec("weather"), f = sec("focus"), mu = sec("music"),
-    cd = sec("countdown"), jp = sec("joplin"), sc = sec("shortcuts"), nt = sec("notes"), ap = sec("appearance"), cu = _isObj(ap.custom) ? ap.custom : {};
+    t = sec("tasks"), cal = sec("calendar"), w = sec("weather"), f = sec("focus"),
+    cd = sec("countdown"), sc = sec("shortcuts"), ap = sec("appearance"), cu = _isObj(ap.custom) ? ap.custom : {};
   const _hex = (v, d) => (typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v) ? v.toLowerCase() : d);
 
   const uniq = (list) => Array.from(new Set(list));
@@ -133,17 +130,6 @@ function sanitizeSettings(raw) {
       items: _arr(cd.items).filter(_isObj).slice(0, 3)
         .map((x) => ({ label: _str(x.label, "", 40), date: /^\d{4}-\d{2}-\d{2}$/.test(x.date) ? x.date : "" })).filter((x) => x.date),
     },
-    notes: {
-      obsidian: _enum(nt.obsidian, ["off", "folder", "uri"], D.notes.obsidian),
-      vault: _str(nt.vault, "", 100), folder: _str(nt.folder, "", 200).replace(/^[\/\\]+|[\/\\]+$/g, ""),
-      frontmatter: _bool(nt.frontmatter, D.notes.frontmatter),
-    },
-    joplin: {
-      token: _str(jp.token, "", 200),
-      port: _num(jp.port, 1, 65535, D.joplin.port),
-      folderId: _str(jp.folderId, "", 64),
-      folderName: _str(jp.folderName, "", 100),
-    },
     shortcuts: Object.fromEntries(Object.keys(D.shortcuts).map((k) => [k, typeof sc[k] === "string" ? _str(sc[k], "", 30) : D.shortcuts[k]])),
     focus: {
       mode: _enum(f.mode, ["sessions", "total"], D.focus.mode),
@@ -164,18 +150,11 @@ function sanitizeSettings(raw) {
       breathing: _enum(f.breathing, ["off", "manual", "suggest"], D.focus.breathing),
       lockTask: _bool(f.lockTask, D.focus.lockTask),
     },
-    music: {
-      clientId: _str(mu.clientId, "", 100),
-      playlist: _str(mu.playlist, "", 300),
-      playOnFocus: _bool(mu.playOnFocus, D.music.playOnFocus),
-      pauseOnBreak: _bool(mu.pauseOnBreak, D.music.pauseOnBreak),
-      shuffle: _bool(mu.shuffle, D.music.shuffle),
-    },
   };
 }
 
 /* Schrittweise Migration. Neue Schemaversion = neuen Eintrag hinzufügen, z. B.
-   1: (o) => ({ ...o, v: 2, ... }) und SETTINGS_VERSION erhöhen. */
+   2: (o) => ({ ...o, v: 3, ... }) und SETTINGS_VERSION erhöhen. */
 const SETTINGS_MIGRATIONS = {
   // Ältester Stand (Tagwerk 0.1 bis 0.4): lose Einzelwerte im Speicher
   0: (o) => ({
@@ -193,11 +172,15 @@ const SETTINGS_MIGRATIONS = {
       autoNext: o.pomoCfg && o.pomoCfg.autoNext,
       freedomUrl: o.freedomUrl,
     },
-    music: {
-      clientId: o.spClientId, playlist: o.spPlaylist,
-      playOnFocus: o.spPlay, pauseOnBreak: o.spPause, shuffle: o.spShuffle,
-    },
   }),
+  // Tagwerk 0.9: Elemente konnten "versteckt" sein (Symbol am Rand). Das gibt es nicht mehr,
+  // versteckte Elemente werden ausgeschaltet. Die Felder für Symbolleiste, Spotify und Notizen entfallen.
+  1: (o) => {
+    const { dock, music, notes, joplin, ...rest } = o;
+    const modules = { ...(_isObj(o.modules) ? o.modules : {}) };
+    if (_isObj(dock)) for (const [k, st] of Object.entries(dock)) if (st === "hidden") modules[k] = false;
+    return { ...rest, v: 2, modules };
+  },
 };
 
 function migrateSettings(obj) {

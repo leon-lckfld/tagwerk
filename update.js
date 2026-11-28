@@ -1,5 +1,5 @@
 /* Update-Hinweis: Fragt höchstens einmal am Tag bei GitHub nach der neuesten Release-Nummer */
-const UPDATE_REPO = "leon3700/tagwerk"; // Wer die Erweiterung forkt, trägt hier sein eigenes Repo ein
+const UPDATE_REPO = "leon-lckfld/tagwerk"; // Wer die Erweiterung forkt, trägt hier sein eigenes Repo ein
 const UPDATE_TTL = 24 * 60 * 60 * 1000;
 
 function verParts(v) {

@@ -1,5 +1,5 @@
-/* Besitzer des Fokus-Zustands: Timer, Phasenwechsel, Benachrichtigungen, Signaltöne, Spotify-Hooks. */
-importScripts("settings-core.js", "plan.js", "spotify.js");
+/* Besitzer des Fokus-Zustands: Timer, Phasenwechsel, Benachrichtigungen, Signaltöne. */
+importScripts("settings-core.js", "plan.js");
 
 const get = (k) => chrome.storage.local.get(k);
 
@@ -36,25 +36,6 @@ async function playBg(name, s) {
   } catch (e) { /* Ton ist nur ein Zusatz, der Timer läuft trotzdem weiter */ }
 }
 
-/* kind: "focus" startet bzw. setzt die Musik fort, alles andere pausiert sie */
-async function musicHook(kind, s, first) {
-  const { spAuth } = await get("spAuth");
-  if (!spAuth) return;
-  try {
-    if (kind === "focus") {
-      if (s.music.playOnFocus && s.music.playlist) {
-        if (first) await spPlay(spParseUri(s.music.playlist), s.music.shuffle);
-        else await spResume();
-      }
-    } else if (s.music.pauseOnBreak) {
-      await spPause();
-    }
-    await chrome.storage.local.remove("spStatus");
-  } catch (e) {
-    await chrome.storage.local.set({ spStatus: { msg: e.message, ts: Date.now() } });
-  }
-}
-
 /* Statistik: Nur vollständig durchlaufene Fokus-Sessions zählen */
 function dayKey(d = new Date()) {
   const p = (n) => String(n).padStart(2, "0");
@@ -71,14 +52,13 @@ async function recordFocus(min) {
   await chrome.storage.local.set({ focusLog: out });
 }
 
-async function enter(steps, i, run, s) {
+async function enter(steps, i, run) {
   const step = steps[i];
   await setState({
     steps, i, running: run, fresh: !run,
     endsAt: run ? Date.now() + step.min * 60000 : null,
     left: run ? null : step.min * 60000,
   });
-  if (run) await musicHook(step.type === "focus" ? "focus" : "break", s, i === 0);
 }
 
 async function advance(fromAlarm) {
@@ -97,7 +77,6 @@ async function advance(fromAlarm) {
       notify("Fokuszeitraum beendet", `${nSess} ${nSess === 1 ? "Session" : "Sessions"} in ${fmtMinutes(total)} geschafft.`, s);
       await playBg(s.focus.soundDone, s);
     }
-    await musicHook("break", s, false);
     return;
   }
   if (fromAlarm) {
@@ -109,7 +88,7 @@ async function advance(fromAlarm) {
       await playBg(s.focus.soundBreak, s);
     }
   }
-  await enter(st.steps, st.i + 1, fromAlarm ? s.focus.autoNext : true, s);
+  await enter(st.steps, st.i + 1, fromAlarm ? s.focus.autoNext : true);
 }
 
 async function handle(action) {
@@ -117,7 +96,7 @@ async function handle(action) {
   switch (action) {
     case "start": {
       const s = await loadSettings();
-      return enter(buildPlan(s.focus).steps, 0, true, s);
+      return enter(buildPlan(s.focus).steps, 0, true);
     }
     case "pause":
       if (st && st.steps && st.running) {
@@ -127,17 +106,10 @@ async function handle(action) {
     case "resume":
       if (st && st.steps && !st.running) {
         await setState({ ...st, running: true, endsAt: Date.now() + st.left, left: null, fresh: false });
-        if (st.fresh) {
-          const s = await loadSettings();
-          await musicHook(st.steps[st.i].type === "focus" ? "focus" : "break", s, st.i === 0);
-        }
       }
       return;
-    case "stop": {
-      const s = await loadSettings();
-      await setState({ steps: null, running: false });
-      return musicHook("break", s, false);
-    }
+    case "stop":
+      return setState({ steps: null, running: false });
     case "skip":
       return advance(false);
   }
@@ -151,8 +123,10 @@ chrome.runtime.onMessage.addListener((msg, _sender, send) => {
 });
 chrome.alarms.onAlarm.addListener((a) => { if (a.name === "pomo") advance(true); });
 
-/* Beim ersten Installieren öffnet sich die Einführung */
+/* Beim ersten Installieren öffnet sich die Einführung.
+   Nach einem Update räumt Tagwerk Daten früherer Versionen auf (Spotify-Anmeldung, Notiz-Entwurf). */
 chrome.runtime.onInstalled.addListener(async (d) => {
+  if (d.reason === "update") chrome.storage.local.remove(["spAuth", "spPlaylists", "spStatus", "noteDraft"]);
   if (d.reason !== "install") return;
   const { settings } = await get("settings");
   if (settings) return; // Es gibt schon Einstellungen, also keine Einführung

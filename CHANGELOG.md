@@ -1,5 +1,24 @@
 # Änderungsprotokoll
 
+## Unveröffentlicht
+- Spotify ist komplett entfernt: Karte, Leiste im Fokusmodus, Reiter Musik, Fokus-Playlist und die Rechte `identity`, `api.spotify.com` und `accounts.spotify.com`
+- Notizen sind komplett entfernt: Notiz-Kasten, Markdown-Vorschau, Joplin, Obsidian, Reiter Notizen, Tastenkürzel N und der Zugriff auf `127.0.0.1` und `localhost`
+- Gespeicherte Spotify-Anmeldung und Notiz-Entwurf werden beim Update gelöscht
+- Elemente werden wieder nur in den Einstellungen (Allgemein) ein- und ausgeschaltet. Die Symbole am Bildschirmrand entfallen. Was bisher auf „Versteckt“ stand, ist jetzt ausgeschaltet
+- Wetter ohne Rahmen fest oben rechts in der Ecke, rechtsbündig und mit den Orten untereinander, damit es wie ein Teil des Hintergrunds wirkt. In schmalen Fenstern nur aktuelles Wetter, ohne Ausblick
+
+## 0.9.0
+- Die Seite scrollt nicht mehr. Was nicht passt, scrollt innerhalb seiner Karte, auch im Fokusmodus
+- Elemente lassen sich verstecken: Sie liegen dann als Symbol an ihrem festen Platz am Bildschirmrand (Timer oben links, Spotify links, Aufgaben unten links, Notiz unten Mitte, Termine unten rechts, Wetter oben rechts, Countdowns rechts) und erscheinen per Klick direkt daneben (Esc blendet alles aus). Ein Symbol gibt es, sobald das Element eingerichtet ist. In den Einstellungen wählst du je Element Eingeblendet, Versteckt oder Deaktiviert. Standardmäßig sind nur Uhr und Hauptaufgabe eingeblendet
+- Einklappen entfällt, Ein- und Ausblenden übernimmt die Symbolleiste
+- Begrüßung steht jetzt unter der Uhr und wechselt je nach Tageszeit (Moin, Mahlzeit, Schönen Nachmittag, Noch wach? …). Dabei behoben: Die Stunde wurde falsch gelesen, deshalb hieß es bisher immer „Guten Abend“
+- Spotify als Karte mit deinen Playlists zum Antippen, Zufallswiedergabe und Fokus-Playlist per Zielscheiben-Symbol. Ohne aktives Gerät nimmt Tagwerk das erste verfügbare. Für die Playlists einmal neu verbinden
+- Feste Erweiterungs-ID: Die Spotify-Redirect-URI bleibt bei Updates gleich (einmalig nach dem Update auf 0.9 neu eintragen)
+- Knöpfe mit Symbolen statt Text (Timer, Spotify, Fokusmodus, Statistik, Freedom, Atempause)
+- Kalender: lange Links und Beschreibungen brechen um und ragen nicht mehr aus der Karte
+- Einstellungen springen nach einer Änderung (z. B. Farbthema) nicht mehr nach oben
+- Fokusmodus: nichts wird mehr oben abgeschnitten, Ring und Liste passen sich der Fensterhöhe an
+
 ## 0.8.0
 - Fokusmodus: Beim Start einer Session wechselt die Seite in eine ruhige Ansicht mit großem Ring-Timer, Aufgabe, Tagesbilanz, nächstem Termin und Spotify
 - Aufgabe festhalten: Während einer Session erst nach dem Abhaken eine neue wählen, Auswahl aus Todoist direkt im Fokusmodus

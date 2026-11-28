@@ -61,7 +61,7 @@ function renderMain() {
     const f = el("form", "main-form");
     const i = document.createElement("input");
     i.id = "main-input"; i.type = "text"; i.placeholder = "Was ist heute das Wichtigste?"; i.maxLength = 200; i.autocomplete = "off";
-    const b = el("button", "primary", "Setzen"); b.type = "submit";
+    const b = el("button", "primary icon-only"); b.type = "submit"; setIcon(b, "check", "Als Hauptaufgabe setzen");
     f.append(i, b);
     f.addEventListener("submit", (e) => { e.preventDefault(); createMain(i.value); });
     box.append(f);

@@ -1,6 +1,5 @@
 /* Start der Neuer-Tab-Seite */
 (async function init() {
-  await loadUi();
   await renderAll();
   syncPull();
   let lastSeen = S.meta.updatedAt;

@@ -3,7 +3,7 @@
 BUILD.general = function (b) {
   b.append(field("Dein Name (für die Begrüßung)", text("general.name", { placeholder: "z. B. Leon" })));
   b.append(section("Elemente anzeigen"));
-  b.append(note("Abgeschaltete Elemente verschwinden von der Startseite. Zum bloßen Einklappen nutzt du den kleinen Pfeil am jeweiligen Element."));
+  b.append(note("Ausgeschaltete Elemente verschwinden von der Startseite."));
   const c = el("div", "checks");
   for (const [k, t] of MODULES) c.append(check(`modules.${k}`, t));
   b.append(c);
@@ -16,7 +16,7 @@ BUILD.general = function (b) {
 
 BUILD.shortcuts = function (b) {
   b.append(note("Klicke in ein Feld und drücke die gewünschte Taste oder Tastenkombination. Mit Entf oder Rücktaste leerst du das Feld. Die Kürzel gelten nur auf der Tagwerk-Seite. Einzelne Tasten wirken nur, wenn du gerade nicht in ein Textfeld tippst. Browser-Kürzel wie Strg+T lassen sich nicht überschreiben."));
-  const labels = { focusToggle: "Fokus starten, pausieren, fortsetzen", settings: "Einstellungen öffnen", quickAdd: "Schnelleingabe für Aufgaben", note: "Notiz schreiben", mainTask: "Hauptaufgabe eingeben", stats: "Statistik öffnen" };
+  const labels = { focusToggle: "Fokus starten, pausieren, fortsetzen", settings: "Einstellungen öffnen", quickAdd: "Schnelleingabe für Aufgaben", mainTask: "Hauptaufgabe eingeben", stats: "Statistik öffnen" };
   for (const [k, t] of Object.entries(labels)) {
     const row = el("div", "sc-row");
     const i = document.createElement("input"); i.type = "text"; i.readOnly = true; i.className = "sc"; i.value = D.shortcuts[k] || "–";
