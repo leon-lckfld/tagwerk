@@ -3,7 +3,7 @@
   "name": "Tagwerk",
   "version": "0.9.0",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAsZ0tbzi1TwQ4LWJMw/Nt4xgxKLQAbh18aAAODYn8LM84x1BnzjtNlDl9wkCWM7wx4Dq1MpMEqYY/vJsN/fbw3LiA0IM6h9Z2H+iO78noCCK73KAVVpE33hBBI5lYe6SSjDOpigdN9qJ4muCW+SCSiM3/twoQoJRFNsirYRs3nJ93A5jmJ7iFQAeUwTdry36O/BQ0EtW4/uvPH/+iKlAWXlHmadunHjUIf8rI/GviJM0l9KufvMmiv+5pE5YHTFsvsVbQYpzcBgTqxcjISwjgtX+s41EpMvkHZPPg/9N/CGLlTSs/bQ5a6GE5efQVDR+cKH4QR4cW/V/8cKgfnPErKwIDAQAB",
-  "description": "Persönlicher neuer Tab mit Aufgaben, Terminen, Wetter, Fokus-Timer und Spotify.",
+  "description": "Persönlicher neuer Tab mit Aufgaben, Terminen, Wetter und Fokus-Timer.",
   "chrome_url_overrides": {
     "newtab": "newtab.html"
   },
@@ -18,7 +18,6 @@
     "storage",
     "alarms",
     "notifications",
-    "identity",
     "offscreen"
   ],
   "host_permissions": [
@@ -26,11 +25,7 @@
     "https://api.unsplash.com/*",
     "https://api.open-meteo.com/*",
     "https://geocoding-api.open-meteo.com/*",
-    "https://api.spotify.com/*",
-    "https://accounts.spotify.com/*",
-    "https://api.github.com/*",
-    "http://127.0.0.1/*",
-    "http://localhost/*"
+    "https://api.github.com/*"
   ],
   "optional_host_permissions": [
     "https://*/*",

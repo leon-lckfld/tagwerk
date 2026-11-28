@@ -59,7 +59,7 @@ function updateRunning() {
   w.classList.toggle("paused", active && !st.running);
   $("focus-idle").hidden = active;
   $("focus-run").hidden = !active;
-  if (!active) { document.title = "Tagwerk"; $("focus-mini").textContent = ""; dockBadge("focus", "", false); return; }
+  if (!active) { document.title = "Tagwerk"; $("focus-mini").textContent = ""; return; }
   const step = st.steps[st.i];
   const left = stepLeftMs(st);
   const nSess = st.steps.filter((x) => x.type === "focus").length;
@@ -71,7 +71,6 @@ function updateRunning() {
   $("focus-total").textContent = `Noch ${fmtMinutes(Math.ceil(rest / 60000))} insgesamt`;
   $("focus-mini").textContent = mmss(left);
   setIcon($("focus-pp"), st.running ? "pause" : "play", st.running ? "Pause" : (st.fresh ? "Start" : "Weiter"));
-  dockBadge("focus", mmss(left), true);
   document.title = `${mmss(left)} ${step.type === "focus" ? "Fokus" : "Pause"} · Tagwerk`;
 }
 

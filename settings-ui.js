@@ -101,10 +101,10 @@ function rowInput(item, key, placeholder, cls = "") {
 /* ---------- Reiter ---------- */
 const TABS = [
   ["general", "Allgemein"], ["design", "Design"], ["clock", "Uhr"], ["tasks", "Aufgaben"], ["calendar", "Kalender"],
-  ["weather", "Wetter"], ["focus", "Fokus und Sounds"], ["music", "Musik"], ["notes", "Notizen"], ["countdown", "Countdown"],
+  ["weather", "Wetter"], ["focus", "Fokus und Sounds"], ["countdown", "Countdown"],
   ["background", "Hintergrund"], ["shortcuts", "Tastenkürzel"], ["data", "Daten und Ordner"],
 ];
-const MODULES = [["clock", "Uhr und Begrüßung"], ["main", "Hauptaufgabe des Tages"], ["countdown", "Countdowns"], ["tasks", "Aufgaben"], ["notes", "Notiz"], ["events", "Termine"], ["weather", "Wetter"], ["focus", "Fokus-Timer"], ["player", "Spotify-Player"]];
+const MODULES = [["clock", "Uhr und Begrüßung"], ["main", "Hauptaufgabe des Tages"], ["countdown", "Countdowns"], ["tasks", "Aufgaben"], ["events", "Termine"], ["weather", "Wetter"], ["focus", "Fokus-Timer"]];
 const tzList = () => { try { return Intl.supportedValuesOf("timeZone"); } catch (e) { return []; } };
 
 /* Inhalt je Reiter: BUILD.<id> = function (b) { … } in settings/look.js, general.js, time.js, sources.js */

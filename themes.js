@@ -104,13 +104,13 @@ function applyTheme(app, bg) {
 }
 
 /* Stil-Vorlagen: Farben, Schrift, Elemente, Hintergrund. Zugangsdaten und Orte bleiben unberührt. */
-const ALL = ["clock", "main", "tasks", "events", "weather", "focus", "player", "notes", "countdown"];
+const ALL = ["clock", "main", "tasks", "events", "weather", "focus", "countdown"];
 const mods = (on) => Object.fromEntries(ALL.map((k) => [k, on.includes(k)]));
 const PERSONAS = {
   complete: { name: "Alles drin", desc: "Alle Elemente, dunkles Standarddesign mit Tagesbild.", theme: "dark", font: "theme", modules: mods(ALL), set: { "background.mode": "unsplash", "clock.seconds": false, "calendar.view": "normal" } },
-  hacker: { name: "Hacker", desc: "Grüne Schrift auf Schwarz, Monospace, Sekunden, kompakte Termine, kein Foto.", theme: "hacker", font: "theme", modules: mods(["clock", "main", "tasks", "events", "focus", "notes", "countdown"]), set: { "background.mode": "theme", "clock.seconds": true, "clock.hour24": true, "calendar.view": "compact", "tasks.showProject": true } },
-  cleangirl: { name: "Clean Girl", desc: "Weiche Beigetöne, runde Schrift, Wetter, Musik und Notiz.", theme: "cleangirl", font: "theme", modules: mods(["clock", "main", "tasks", "events", "weather", "player", "notes"]), set: { "background.mode": "theme", "clock.seconds": false, "calendar.view": "normal" } },
-  football: { name: "Fußball", desc: "Spielfeld als Hintergrund, gelber Akzent, kräftige Überschriften, Countdown und Fokus für den Spieltag.", theme: "football", font: "theme", modules: mods(["clock", "main", "tasks", "events", "weather", "focus", "countdown", "player"]), set: { "background.mode": "theme", "clock.seconds": false, "calendar.view": "normal" } },
+  hacker: { name: "Hacker", desc: "Grüne Schrift auf Schwarz, Monospace, Sekunden, kompakte Termine, kein Foto.", theme: "hacker", font: "theme", modules: mods(["clock", "main", "tasks", "events", "focus", "countdown"]), set: { "background.mode": "theme", "clock.seconds": true, "clock.hour24": true, "calendar.view": "compact", "tasks.showProject": true } },
+  cleangirl: { name: "Clean Girl", desc: "Weiche Beigetöne, runde Schrift, Termine und Wetter.", theme: "cleangirl", font: "theme", modules: mods(["clock", "main", "tasks", "events", "weather"]), set: { "background.mode": "theme", "clock.seconds": false, "calendar.view": "normal" } },
+  football: { name: "Fußball", desc: "Spielfeld als Hintergrund, gelber Akzent, kräftige Überschriften, Countdown und Fokus für den Spieltag.", theme: "football", font: "theme", modules: mods(["clock", "main", "tasks", "events", "weather", "focus", "countdown"]), set: { "background.mode": "theme", "clock.seconds": false, "calendar.view": "normal" } },
   minimal: { name: "Minimalist", desc: "Weißer Hintergrund, ruhig, nur Uhr, Hauptaufgabe und Aufgaben.", theme: "minimal", font: "theme", modules: mods(["clock", "main", "tasks"]), set: { "background.mode": "theme", "clock.seconds": false, "calendar.view": "compact", "tasks.max": 5 } },
   focus: { name: "Fokus pur", desc: "Ozeanblau, nur Uhr, Hauptaufgabe, Aufgaben und Fokus-Timer.", theme: "ocean", font: "theme", modules: mods(["clock", "main", "tasks", "focus"]), set: { "background.mode": "theme", "clock.seconds": false } },
 };

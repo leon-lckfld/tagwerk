@@ -3,27 +3,10 @@
 BUILD.general = function (b) {
   b.append(field("Dein Name (für die Begrüßung)", text("general.name", { placeholder: "z. B. Leon" })));
   b.append(section("Elemente anzeigen"));
-  b.append(note("Eingeblendet: immer auf der Startseite. Versteckt: als Symbol am Bildschirmrand (Timer oben links, Spotify links, Aufgaben unten links, Notiz unten Mitte, Termine unten rechts, Wetter oben rechts, Countdowns rechts). Ein Klick blendet das Element neben dem Symbol ein und wieder aus, Esc blendet alles aus. Das Symbol erscheint, sobald das Element eingerichtet ist, z. B. ein Todoist-Token oder ein Kalender hinterlegt ist. Deaktiviert: ganz weg, auch ohne Symbol."));
-  const grid = el("div", "modgrid");
-  for (const [k, t] of MODULES) {
-    const s = document.createElement("select");
-    for (const [v, lbl] of [["shown", "Eingeblendet"], ["hidden", "Versteckt"], ["off", "Deaktiviert"]]) {
-      const o = document.createElement("option"); o.value = v; o.textContent = lbl; s.append(o);
-    }
-    s.value = !D.modules[k] ? "off" : D.dock[k];
-    s.addEventListener("change", () => {
-      D.modules[k] = s.value !== "off";
-      if (s.value !== "off") D.dock[k] = s.value;
-    });
-    const l = el("label", "modrow");
-    const name = el("span", "modname");
-    const icon = (DOCK_ITEMS.find((x) => x[0] === k) || [])[1];
-    if (icon) name.append(ico(icon));
-    name.append(el("span", "", t));
-    l.append(name, s);
-    grid.append(l);
-  }
-  b.append(grid);
+  b.append(note("Ausgeschaltete Elemente verschwinden von der Startseite."));
+  const c = el("div", "checks");
+  for (const [k, t] of MODULES) c.append(check(`modules.${k}`, t));
+  b.append(c);
   b.append(section("Einführung"));
   b.append(button("Einführung noch einmal öffnen", () => window.open(chrome.runtime.getURL("onboarding.html"), "_blank")));
   b.append(section("Updates"));
@@ -33,7 +16,7 @@ BUILD.general = function (b) {
 
 BUILD.shortcuts = function (b) {
   b.append(note("Klicke in ein Feld und drücke die gewünschte Taste oder Tastenkombination. Mit Entf oder Rücktaste leerst du das Feld. Die Kürzel gelten nur auf der Tagwerk-Seite. Einzelne Tasten wirken nur, wenn du gerade nicht in ein Textfeld tippst. Browser-Kürzel wie Strg+T lassen sich nicht überschreiben."));
-  const labels = { focusToggle: "Fokus starten, pausieren, fortsetzen", settings: "Einstellungen öffnen", quickAdd: "Schnelleingabe für Aufgaben", note: "Notiz schreiben", mainTask: "Hauptaufgabe eingeben", stats: "Statistik öffnen" };
+  const labels = { focusToggle: "Fokus starten, pausieren, fortsetzen", settings: "Einstellungen öffnen", quickAdd: "Schnelleingabe für Aufgaben", mainTask: "Hauptaufgabe eingeben", stats: "Statistik öffnen" };
   for (const [k, t] of Object.entries(labels)) {
     const row = el("div", "sc-row");
     const i = document.createElement("input"); i.type = "text"; i.readOnly = true; i.className = "sc"; i.value = D.shortcuts[k] || "–";

@@ -114,7 +114,7 @@ const STEPS = [
     title: "Fokus",
     build(b) {
       b.append(el("h2", "", "Fokus-Timer"));
-      b.append(el("p", "", "Der Timer sitzt oben links und wird beim Start hervorgehoben. Du planst nach Anzahl der Sessions oder nach Gesamtzeit, Pausen gibt es nur zwischen den Sessions. Dazu gibt es Sounds, eine Statistik und einen Knopf für Freedom. Eine Spotify-Playlist kann automatisch mitlaufen (Einrichtung später im Reiter Musik)."));
+      b.append(el("p", "", "Der Timer sitzt oben links und wird beim Start hervorgehoben. Du planst nach Anzahl der Sessions oder nach Gesamtzeit, Pausen gibt es nur zwischen den Sessions. Dazu gibt es Sounds, eine Statistik und einen Knopf für Freedom."));
       const row = el("div", "row3");
       for (const [label, key, min, max] of [["Sessions", "sessions", 1, 20], ["Minuten pro Session", "focusMin", 5, 120], ["Minuten Pause", "breakMin", 1, 60]]) {
         const i = inp("number", D.focus[key]); i.min = min; i.max = max;
@@ -127,8 +127,8 @@ const STEPS = [
   { // 6 Extras
     title: "Extras",
     build(b) {
-      b.append(el("h2", "", "Notizen, Countdown und Hintergrund"));
-      b.append(el("p", "", "Alles optional. Notizen kannst du später mit Joplin verbinden, Countdowns und ein eigenes Bild stellst du in den Einstellungen ein."));
+      b.append(el("h2", "", "Countdown und Hintergrund"));
+      b.append(el("p", "", "Beides optional. Weitere Countdowns und ein eigenes Bild stellst du in den Einstellungen ein."));
       const it = D.countdown.items[0] || (D.countdown.items[0] = { label: "", date: "" });
       const l = inp("text", it.label, "z. B. Abgabe"); l.addEventListener("input", () => { it.label = l.value.trim(); });
       const d = inp("date", it.date); d.addEventListener("input", () => { it.date = d.value; });
@@ -148,7 +148,6 @@ const STEPS = [
       for (const t of [
         ["F", "startet, pausiert und setzt den Fokus-Timer fort"],
         ["T", "springt in die Schnelleingabe für Aufgaben"],
-        ["N", "öffnet die Notiz"],
         ["H", "setzt die Hauptaufgabe des Tages"],
         ["I", "zeigt die Fokus-Statistik"],
         [",", "öffnet die Einstellungen"],

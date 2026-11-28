@@ -1,8 +1,8 @@
 # Tagwerk
 
-Eine eigene Neuer-Tab-Seite für Chromium-Browser mit Uhr, Weltuhren, Tagesbild, Todoist-Aufgaben, Kalendern (jeder iCal-Link), Wetter, Fokus-Timer und Spotify-Player.
+Eine eigene Neuer-Tab-Seite für Chromium-Browser mit Uhr, Weltuhren, Tagesbild, Todoist-Aufgaben, Kalendern (jeder iCal-Link), Wetter und Fokus-Timer.
 
-*English in short: A personal new-tab extension for Chromium browsers (Brave, Chrome, Edge). It shows your Todoist tasks, today's calendar events from any iCal link (read-only), weather for up to three places, a Pomodoro timer and Spotify playback control. Built for myself, tested only in Brave, no support, written with Claude and not reviewed in detail. Use at your own risk. The instructions below are in German.*
+*English in short: A personal new-tab extension for Chromium browsers (Brave, Chrome, Edge). It shows your Todoist tasks, today's calendar events from any iCal link (read-only), weather for up to three places and a Pomodoro timer. Built for myself, tested only in Brave, no support, written with Claude and not reviewed in detail. Use at your own risk. The instructions below are in German.*
 
 ---
 
@@ -16,7 +16,7 @@ Bitte lies diesen Abschnitt, bevor du die Erweiterung benutzt.
 - **Der Code ist mit Claude (einer KI von Anthropic) entstanden.** Ich habe ihn nicht im Detail geprüft. Dieses Vorgehen nennt man "Vibe Coding". Wenn dir Sicherheit wichtig ist, lies den Code selbst oder lass ihn von jemandem durchsehen.
 - **Die Erweiterung bekommt Zugriff auf sensible Daten**, nämlich auf deine Aufgaben und deinen Kalender. Nutze sie nur, wenn du damit einverstanden bist. Was genau wohin geht, steht weiter unten im Abschnitt [Datenschutz und Sicherheit](#datenschutz-und-sicherheit).
 - **Nutzung auf eigene Gefahr.** Es gibt keine Gewährleistung und keine Haftung.
-- Dieses Projekt steht in keiner Verbindung zu Todoist, Google, Spotify, Unsplash, Open-Meteo, Freedom oder Brave. Alle Namen gehören ihren jeweiligen Inhabern.
+- Dieses Projekt steht in keiner Verbindung zu Todoist, Google, Unsplash, Open-Meteo, Freedom oder Brave. Alle Namen gehören ihren jeweiligen Inhabern.
 
 ---
 
@@ -28,23 +28,21 @@ Bitte lies diesen Abschnitt, bevor du die Erweiterung benutzt.
 | Tagesbild | Jeden Tag ein neues Foto von Unsplash, mit Namen des Fotografen |
 | Hauptaufgabe des Tages | Eine wichtigste Aufgabe, groß in der Mitte. Selbst eintippen (wird in Todoist für heute mit Priorität 1 angelegt) oder in der Liste mit dem Stern markieren |
 | Aufgaben | Todoist-Aufgaben nach deinen Filtern: Priorität, Fälligkeit, Projekte. Ein Klick auf den Kreis hakt sie ab. Eine Schnelleingabe legt neue Aufgaben in natürlicher Sprache an |
-| Notiz | Schnellnotiz in Markdown mit Vorschau. Auf Wunsch an Joplin gesendet oder als Datei in einen Obsidian-Ordner geschrieben |
 | Countdown | Bis zu drei Daten, auf die du hinarbeitest |
 | Statistik | Abgeschlossene Fokus-Sessions heute, in 7 und 30 Tagen, Serie und Tagesbalken |
 | Termine | Termine des Tages aus bis zu fünf Kalendern per iCal-Link. Nur lesend. Ganztägige Termine ausblendbar, drei Detailgrade |
-| Wetter | Kompakt, die Orte nebeneinander: aktuelles Wetter, Ausblick und Sonnenauf- und -untergang für bis zu drei Orte |
-| Fokusmodus | Startet eine Session, wechselt die Seite in eine ruhige Ansicht: großer Timer mit ablaufendem Ring, deine Aufgabe, was du heute geschafft hast, der nächste Termin und Spotify |
+| Wetter | Ohne Rahmen oben rechts in der Ecke, die Orte untereinander: aktuelles Wetter, Ausblick und Sonnenauf- und -untergang für bis zu drei Orte |
+| Fokusmodus | Startet eine Session, wechselt die Seite in eine ruhige Ansicht: großer Timer mit ablaufendem Ring, deine Aufgabe, was du heute geschafft hast und der nächste Termin |
 | Atempause | Optional, standardmäßig aus. Eine Minute ruhig atmen, auf Wunsch nach jeder Session vorgeschlagen |
 | Fokus-Timer | Oben links. Du planst vor dem Start, entweder nach Anzahl der Sessions oder nach Gesamtzeit, ähnlich wie in den Fokussitzungen der Windows-Uhr. Beim Start wird der Timer farbig hervorgehoben |
 | Sounds | Eigener Klang am Ende einer Session, einer Pause und des gesamten Fokuszeitraums |
 | Freedom | Ein Knopf, der Freedom zum Starten einer Blockier-Session öffnet |
-| Spotify | Karte mit Cover, Titel, Fortschritt, Zufall, Zurück, Play und Pause und Weiter, dazu deine Playlists als Kacheln zum Antippen. Im Fokusmodus als schmale Leiste unten. Startet auf Wunsch beim Fokus-Beginn eine Playlist |
 | Themes und Stile | Acht Farbthemen (Dunkel, Hell, Hacker, Clean Girl, Fußball, Minimal, Ozean, Abendrot) und ein frei einstellbares eigenes Thema. Dazu fünf Schriftarten und sechs Stil-Vorlagen, die Farben, Schrift und Elemente auf einmal setzen. Funktioniert auch ganz ohne Fotos |
 | Einführung | Beim ersten Start öffnet sich eine Einrichtung. Du wählst, ob du neu bist oder Einstellungen importierst |
 | Tastenkürzel | Frei belegbar, zum Beispiel F für den Fokus-Timer |
 | Eigenes Hintergrundbild | Bild vom Computer statt Unsplash |
 | Einstellungen | In Reiter aufgeteilt. Export und Import als Datei, auf Wunsch mit Passwort |
-| Ein- und Ausblenden | Jedes Element ist eingeblendet, versteckt (Symbol am Bildschirmrand, per Klick ein- und ausblenden) oder deaktiviert |
+| Ein- und Ausschalten | Jedes Element lässt sich in den Einstellungen ein- und ausschalten |
 | Tagwerk-Ordner | Optional: Einstellungen und Fokus-Statistik liegen verschlüsselt in einem Ordner auf deinem Computer. Bei Updates oder in neuen Profilen holst du sie dort wieder ab |
 | Update-Hinweis | Zeigt unten einen Hinweis, wenn es auf GitHub eine neuere Version gibt. Lässt sich abschalten |
 
@@ -60,7 +58,6 @@ Alles ist optional. Du kannst zum Beispiel nur das Wetter und die Uhr nutzen und
   - Todoist (kostenlos reicht)
   - Ein Kalender mit iCal-Link (Google, Proton, Outlook, Nextcloud und viele andere)
   - Unsplash-Entwicklerkonto (kostenlos)
-  - Spotify **Premium** (ohne Premium kann Spotify von außen nicht gesteuert werden)
 
 Du brauchst keine Programmierkenntnisse und musst nichts installieren außer der Erweiterung selbst.
 
@@ -107,7 +104,7 @@ Die Erweiterung ist nicht im Chrome Web Store. Du lädst sie deshalb als Ordner 
 
 ### Reiter Allgemein
 
-Dein Name für die Begrüßung. Dazu für jedes Element (Uhr, Hauptaufgabe, Countdowns, Aufgaben, Notiz, Termine, Wetter, Fokus-Timer, Spotify) eine Auswahl: **Eingeblendet** (immer da), **Versteckt** oder **Deaktiviert** (ganz weg). Versteckte Elemente liegen als Symbol am Bildschirmrand: Timer oben links, Spotify links in der Mitte, Aufgaben unten links, Notiz unten in der Mitte, Termine unten rechts, Wetter oben rechts, Countdowns rechts in der Mitte. Ein Symbol erscheint, sobald das Element eingerichtet ist (zum Beispiel ein Todoist-Token oder ein Kalender hinterlegt ist). Ein Klick blendet das Element neben seinem Symbol ein und wieder aus, Esc blendet alles aus. Standardmäßig sind nur Uhr und Hauptaufgabe eingeblendet.
+Dein Name für die Begrüßung. Dazu ein Häkchen für jedes Element (Uhr, Hauptaufgabe, Countdowns, Aufgaben, Termine, Wetter, Fokus-Timer): An heißt, es steht auf der Startseite, aus heißt, es ist ganz weg.
 
 ### Reiter Design
 
@@ -169,7 +166,7 @@ Die Planung kannst du auch direkt im Fokus-Kasten (linke Spalte) vor dem Start �
 
 **Ablauf:** Nächsten Abschnitt automatisch starten, Benachrichtigungen ein- oder ausschalten.
 
-**Fokusmodus:** Beim Start einer Session wechselt Tagwerk in eine Vollbild-Ansicht. In der Mitte läuft ein Ring mit dem Timer ab. Darunter steht deine Aufgabe. Hake sie ab, dann wählst du die nächste aus deiner Todoist-Liste oder tippst eine neue ein. Rechts oben siehst du, was du heute schon geschafft hast, und deinen nächsten Termin, damit du ihn nicht verpasst. Läuft Musik, bleibt die Spotify-Leiste unten in der Mitte sichtbar. Mit **Verkleinern** gehst du zurück zur normalen Seite, über **Fokusmodus öffnen** im Fokus-Kasten wieder hinein. Du kannst den Fokusmodus in den Einstellungen abschalten.
+**Fokusmodus:** Beim Start einer Session wechselt Tagwerk in eine Vollbild-Ansicht. In der Mitte läuft ein Ring mit dem Timer ab. Darunter steht deine Aufgabe. Hake sie ab, dann wählst du die nächste aus deiner Todoist-Liste oder tippst eine neue ein. Rechts oben siehst du, was du heute schon geschafft hast, und deinen nächsten Termin, damit du ihn nicht verpasst. Mit **Verkleinern** gehst du zurück zur normalen Seite, über **Fokusmodus öffnen** im Fokus-Kasten wieder hinein. Du kannst den Fokusmodus in den Einstellungen abschalten.
 
 **Aufgabe festhalten:** Läuft eine Session und hast du eine Aufgabe gesetzt, bleibt sie festgehalten, bis du sie abgehakt hast. Erst dann kannst du eine neue wählen. Das lässt sich abschalten.
 
@@ -177,52 +174,13 @@ Die Planung kannst du auch direkt im Fokus-Kasten (linke Spalte) vor dem Start �
 
 **Freedom:** Freedom hat keine Schnittstelle. Der Knopf öffnet nur die Freedom-Seite, auf der du deine Session startest. Du kannst die Adresse ändern.
 
-### Reiter Musik (Spotify)
-
-Die Einrichtung ist die aufwendigste, weil Spotify von jedem Nutzer eine eigene "App" verlangt.
-
-Vorher wichtig:
-- Du brauchst **Spotify Premium**.
-- Spotify muss auf einem Gerät **geöffnet** sein. Tagwerk gibt nur Befehle und spielt die Musik nicht selbst ab.
-- Spotify begrenzt solche privaten Apps auf wenige Nutzer. Für den Eigengebrauch ist das unproblematisch.
-
-Schritte:
-1. Gehe auf **developer.spotify.com/dashboard** und melde dich an.
-2. Klicke auf **Create app**. Name und Beschreibung sind frei.
-3. Kopiere in Tagwerk die **Redirect-URI** aus dem Reiter Musik. Sie sieht aus wie `https://abcdefgh.chromiumapp.org/`.
-4. Füge sie bei Spotify im Feld **Redirect URIs** ein und klicke auf **Add**.
-5. Hake bei den APIs **Web API** an und speichere.
-6. Kopiere in den Spotify-Settings die **Client ID** und füge sie in Tagwerk ein.
-7. Füge einen Playlist-Link ein (in Spotify: **Teilen**, **Link zur Playlist kopieren**).
-8. Klicke auf **Verbinden** und erlaube den Zugriff.
-9. Klicke auf **Speichern**.
-
-Die Spotify-Karte zeigt, was gerade läuft, mit Zufall, Zurück, Play und Pause und Weiter. Darunter stehen deine Playlists als Kacheln: Antippen spielt sie ab, das Zielscheiben-Symbol macht sie zur Fokus-Playlist. Ist gerade kein Gerät aktiv, nimmt Tagwerk das erste verfügbare (zum Beispiel die offene Spotify-App). Im Fokusmodus erscheint unten eine schmale Leiste, solange etwas läuft. Verbindungen aus Tagwerk 0.8 oder älter dürfen die Playlists noch nicht lesen: dann einmal auf **Neu verbinden** tippen.
-
-> Seit Tagwerk 0.9 hat die Erweiterung eine feste ID. Die Redirect-URI bleibt damit bei jedem Update und in jedem Ordner gleich. Nur beim ersten Start von 0.9 ändert sie sich einmalig und muss bei Spotify neu eingetragen werden.
-
-### Reiter Notizen (Joplin und Obsidian)
-
-Im Notiz-Kasten schreibst du einen Gedanken in **Markdown** und siehst mit **Vorschau** das Ergebnis. Der Entwurf bleibt gespeichert, bis du ihn leerst. Die erste Zeile wird der Titel.
-
-**Joplin:**
-1. Öffne Joplin am Computer, dann **Extras**, **Optionen**, **Web Clipper**, und schalte den Web-Clipper-Dienst ein.
-2. Kopiere unter **Erweiterte Optionen** den **Autorisierungs-Token** in Tagwerk.
-3. Klicke auf **Notizbücher laden** und wähle das Ziel.
-
-Joplin muss laufen, wenn du eine Notiz sendest. Die Verbindung geht nur über deinen eigenen Computer (127.0.0.1). Die Synchronisation mit deinen anderen Geräten übernimmt Joplin.
-
-**Obsidian:** Es gibt zwei Wege.
-- **In einen Ordner schreiben:** Du wählst einmal einen Ordner, zum Beispiel deinen Vault oder einen Ordner darin. Tagwerk legt jede Notiz dort als `.md`-Datei an, benannt nach der ersten Zeile, und überschreibt nie etwas. Auf Wunsch mit einer Kopfzeile (Datum und Quelle). Das braucht den Ordnerzugriff des Browsers (siehe Hinweis zu Brave unten). Nach einem Browserneustart fragt der Browser beim ersten Speichern einmal nach der Erlaubnis.
-- **Obsidian-Link:** Tagwerk öffnet Obsidian über einen Link, und Obsidian legt die Notiz im angegebenen Vault an. Das braucht keine Sonderrechte, taugt aber nur für kürzere Notizen. Dein Browser fragt eventuell nach, ob er Obsidian öffnen darf.
-
 ### Reiter Countdown
 
 Bis zu drei Einträge mit Name und Datum. Sie erscheinen unter der Uhr.
 
 ### Reiter Tastenkürzel
 
-Klicke in ein Feld und drücke die gewünschte Taste. Standard: **F** Fokus starten oder pausieren, **T** Schnelleingabe, **N** Notiz, **H** Hauptaufgabe, **I** Statistik, **,** Einstellungen. Einzelne Tasten wirken nur, wenn du gerade nicht in ein Textfeld tippst. Browser-Kürzel wie Strg+T lassen sich nicht überschreiben.
+Klicke in ein Feld und drücke die gewünschte Taste. Standard: **F** Fokus starten oder pausieren, **T** Schnelleingabe, **H** Hauptaufgabe, **I** Statistik, **,** Einstellungen. Einzelne Tasten wirken nur, wenn du gerade nicht in ein Textfeld tippst. Browser-Kürzel wie Strg+T lassen sich nicht überschreiben.
 
 ### Reiter Hintergrund
 
@@ -254,9 +212,9 @@ Wähle, was hinter allem liegt: **Farbthema**, **Farbe**, **Tagesbild** (Unsplas
 
 In einem neuen Profil oder nach einer Neuinstallation wählst du in der Einführung **Aus meinem Tagwerk-Ordner holen**, zeigst den Ordner einmal und gibst das Passwort ein. Der Browser erlaubt Erweiterungen nicht, selbständig in deinen Ordnern nachzusehen, deshalb muss dieser eine Klick sein. Nach einem Browserneustart braucht Tagwerk das Passwort einmal wieder, dann erscheint unten ein Hinweis, auf den du klickst.
 
-Die Statistik wird pro Browser-Profil getrennt in dieselbe Datei geschrieben und beim Anzeigen zusammengezählt, sodass sich mehrere Profile nicht überschreiben. Nicht im Ordner liegen der Spotify-Login, der laufende Timer, Zwischenspeicher und das eigene Hintergrundbild.
+Die Statistik wird pro Browser-Profil getrennt in dieselbe Datei geschrieben und beim Anzeigen zusammengezählt, sodass sich mehrere Profile nicht überschreiben. Nicht im Ordner liegen der laufende Timer, Zwischenspeicher und das eigene Hintergrundbild.
 
-> **Wichtig für Brave:** Brave sperrt den Ordnerzugriff standardmäßig. Dann zeigt Tagwerk einen Hinweis. Öffne `brave://flags`, aktiviere **File System Access API** und starte Brave neu. Andernfalls bleibt der Weg über Export und Import. Das gilt auch für das Speichern von Notizen in einen Obsidian-Ordner. Der eingebaute Sync von Chrome funktioniert in Brave nicht für Erweiterungen.
+> **Wichtig für Brave:** Brave sperrt den Ordnerzugriff standardmäßig. Dann zeigt Tagwerk einen Hinweis. Öffne `brave://flags`, aktiviere **File System Access API** und starte Brave neu. Andernfalls bleibt der Weg über Export und Import. Der eingebaute Sync von Chrome funktioniert in Brave nicht für Erweiterungen.
 
 **Zurücksetzen:** Löscht alle Einstellungen dieses Profils.
 
@@ -272,13 +230,11 @@ Tagwerk fragt standardmäßig **einmal am Tag** bei GitHub nach einer neueren Ve
 
 ## So benutzt du es im Alltag
 
-**Fokus starten:** Stelle im Fokus-Kasten Sessions oder Gesamtzeit ein, kontrolliere die Vorschau und klicke auf **Start**. Der Kasten wird blau (Pause grün) und zeigt Restzeit, Session und Gesamtrest. Die Zeit steht auch im Tab-Titel. Mit **Pause**, **Weiter** und **Stopp** steuerst du den Ablauf. Ist der Timer versteckt, steht die Restzeit neben seinem Symbol oben links. Der Timer läuft auch weiter, wenn du den Tab schließt.
+**Fokus starten:** Stelle im Fokus-Kasten Sessions oder Gesamtzeit ein, kontrolliere die Vorschau und klicke auf **Start**. Der Kasten wird blau (Pause grün) und zeigt Restzeit, Session und Gesamtrest. Die Zeit steht auch im Tab-Titel. Mit **Pause**, **Weiter** und **Stopp** steuerst du den Ablauf. Der Timer läuft auch weiter, wenn du den Tab schließt.
 
 **Aufgaben abhaken:** Klick auf den Kreis. Die Farbe zeigt die Priorität. Hinter "weitere anzeigen" öffnet sich die komplette Liste mit eigener, dezenter Bildlaufleiste.
 
 **Statistik:** Unter dem Fokus-Kasten öffnet **Statistik** die Übersicht. Gezählt werden nur Sessions, die bis zum Ende durchgelaufen sind. Die Daten bleiben in diesem Profil.
-
-**Musik:** Siehe die Spotify-Karte (Symbol mit der Note links in der Mitte).
 
 ---
 
@@ -296,7 +252,7 @@ Deine Einstellungen bleiben dabei erhalten und werden bei Bedarf automatisch auf
 
 1. Öffne die Erweiterungsseite deines Browsers.
 2. Klicke bei **Tagwerk** auf **Entfernen**. Damit werden auch alle gespeicherten Einstellungen gelöscht.
-3. Wenn du möchtest, kannst du die Zugänge vorsorglich ungültig machen: den Todoist-Token neu erzeugen, die geheime Kalenderadresse zurücksetzen und in den Spotify-Kontoeinstellungen unter **Apps** den Zugriff entfernen.
+3. Wenn du möchtest, kannst du die Zugänge vorsorglich ungültig machen: den Todoist-Token neu erzeugen und die geheime Kalenderadresse zurücksetzen.
 
 ---
 
@@ -310,15 +266,11 @@ Deine Einstellungen bleiben dabei erhalten und werden bei Bedarf automatisch auf
 | Hinweis "Zugriff fehlt" beim Kalender | Im Reiter Kalender erneut auf Speichern klicken und die Zugriffsfrage des Browsers erlauben |
 | "Der Link liefert keinen Kalender" | Es ist nicht der iCal-Link. Bei Proton den Link zum Abonnieren in einer anderen App verwenden |
 | Hinweis "Link ungültig oder abgelaufen" | Link beim Anbieter neu erzeugen und eintragen |
-| Joplin: "nicht erreichbar" | Joplin starten, Web Clipper in den Joplin-Optionen einschalten, Port und Token prüfen |
 | Tastenkürzel reagieren nicht | Klicke zuerst auf die Seite. In Textfeldern wirken einzelne Tasten nicht |
 | Einstellungen lassen sich nicht synchronisieren | Brave: File System Access API in `brave://flags` aktivieren. Sonst Export und Import nutzen |
 | Termine fehlen oder sind doppelt | Die Erweiterung zeigt nur den einen Kalender, dessen Link du eingetragen hast |
 | Hintergrund bleibt dunkel | Unsplash Access Key prüfen. Unsplash erlaubt in der Demo-Stufe nur eine begrenzte Zahl an Abrufen pro Stunde |
 | "Ort nicht gefunden" | Den Ortsnamen genauer oder auf Englisch schreiben |
-| Spotify: "Kein aktives Spotify-Gerät" | Spotify auf einem Gerät öffnen und kurz irgendein Lied abspielen, dann erneut versuchen |
-| Spotify: "Premium nötig oder Zugriff eingeschränkt" | Spotify Premium wird gebraucht. Außerdem muss dein Konto in der Spotify-App als Nutzer eingetragen sein, falls du die App nicht selbst angelegt hast |
-| Spotify-Login schlägt fehl | Prüfe, dass die Redirect-URI aus der Erweiterung exakt in Spotify eingetragen ist, auch mit dem Schrägstrich am Ende |
 | Der Update-Hinweis erscheint nicht | Er erscheint nur, wenn das Projekt öffentlich ist und auf GitHub eine neuere Version als **Release** veröffentlicht wurde. Außerdem wird nur einmal am Tag geprüft. Nach einer Abschaltung in den Einstellungen erscheint er gar nicht |
 | Keine Benachrichtigung am Ende der Phase | Erlaube in den Einstellungen deines Betriebssystems Benachrichtigungen für den Browser |
 | Nach dem Verschieben des Ordners geht nichts mehr | Die Erweiterung entfernen und den Ordner am neuen Ort neu laden |
@@ -336,17 +288,14 @@ Es gibt **keinen Server von mir**. Die Erweiterung läuft komplett in deinem Bro
 | Todoist | Dein API-Token, Abfrage deiner Aufgaben, Meldung "Aufgabe erledigt" | Bei jedem neuen Tab und beim Abhaken |
 | Dein Kalenderanbieter | Die geheime iCal-Adresse, dein ganzer Kalender wird geladen | Pro Kalender höchstens alle 10 Minuten |
 | Open-Meteo | Ortsnamen und Koordinaten deiner Orte | Höchstens alle 15 Minuten pro Ort |
-| Joplin (auf deinem Computer) | Deine Notiz und der Joplin-Token, nur an `127.0.0.1` | Nur beim Klick auf Joplin und beim Laden der Notizbücher |
-| Obsidian (auf deinem Computer) | Deine Notiz, als Datei in deinen gewählten Ordner oder per Link an die Obsidian-App | Nur beim Klick auf Obsidian |
 | Unsplash | Dein Access Key und der Suchbegriff | Einmal am Tag |
-| Spotify | Dein Login-Token, Befehle wie "spiele diese Playlist" und die Abfrage, was gerade läuft (alle paar Sekunden, nur solange ein Tab sichtbar ist). Die Cover-Bilder lädt dein Browser von Spotify | Bei sichtbarem Tab mit Player, bei Fokus-Phasen oder Klick |
 | GitHub | Eine anonyme Abfrage nach der neuesten Release-Nummer, ohne Konto und ohne Token | Höchstens einmal am Tag, abschaltbar |
 
 Außerdem sehen all diese Dienste beim Abruf deine **IP-Adresse**, wie bei jeder Website.
 
 ### Wo werden meine Zugangsdaten gespeichert?
 
-Im laufenden Betrieb liegt alles im lokalen Speicher der Erweiterung in deinem Browser, **unverschlüsselt**. Verschlüsselt werden nur Dateien, die du mit Passwort exportierst, und die Dateien im Tagwerk-Ordner. Dazu gehören dein Todoist-Token, die Kalenderadresse, der Unsplash-Key und das Spotify-Token. Das bedeutet:
+Im laufenden Betrieb liegt alles im lokalen Speicher der Erweiterung in deinem Browser, **unverschlüsselt**. Verschlüsselt werden nur Dateien, die du mit Passwort exportierst, und die Dateien im Tagwerk-Ordner. Dazu gehören dein Todoist-Token, die Kalenderadresse und der Unsplash-Key. Das bedeutet:
 
 - Wer Zugriff auf dein Browser-Profil hat, etwa durch Schadsoftware auf deinem Computer, kann sie auslesen.
 - Eine Festplattenverschlüsselung und ein gesperrter Computer schützen dich dagegen.
@@ -360,11 +309,9 @@ Im laufenden Betrieb liegt alles im lokalen Speicher der Erweiterung in deinem B
 | Speicher (`storage`) | Einstellungen und Zwischenspeicher |
 | Wecker (`alarms`) | Der Fokus-Timer läuft auch bei geschlossenem Tab weiter |
 | Benachrichtigungen (`notifications`) | Meldung am Ende einer Phase |
-| Identität (`identity`) | Spotify-Login über das Browserfenster |
-| Zugriff auf `127.0.0.1` und `localhost` | Nur für Joplin auf deinem eigenen Computer |
 | Offscreen-Dokument (`offscreen`) | Spielt die Klänge ab, auch wenn kein Tab offen ist |
 | Optionaler Zugriff auf deine Kalender-Server | Wird erst beim Speichern eines Kalenders angefragt und gilt nur für die Server deiner Links. Technisch lässt der Browser Erweiterungen dafür auch beliebige Adressen anfragen, Tagwerk fragt aber nur nach den eingetragenen |
-| Zugriff auf `api.todoist.com`, `api.open-meteo.com`, `geocoding-api.open-meteo.com`, `api.unsplash.com`, `accounts.spotify.com`, `api.spotify.com`, `api.github.com` | Die oben aufgeführten Dienste |
+| Zugriff auf `api.todoist.com`, `api.open-meteo.com`, `geocoding-api.open-meteo.com`, `api.unsplash.com`, `api.github.com` | Die oben aufgeführten Dienste |
 
 Die Erweiterung hat **keinen** Zugriff auf deine anderen Tabs, deinen Verlauf oder die Inhalte anderer Webseiten. Sie lädt außerdem keinen Programmcode aus dem Internet nach.
 
@@ -372,7 +319,7 @@ Die Erweiterung hat **keinen** Zugriff auf deine anderen Tabs, deinen Verlauf od
 
 - Gib die Zugänge nur dann ein, wenn du den Code oder mir vertraust. Du kannst jederzeit nachlesen, was die Dateien tun.
 - Wenn du dir unsicher bist, richte nur die Funktionen ein, die du wirklich nutzt.
-- Setze Zugänge zurück, wenn du den Verdacht hast, dass sie in falsche Hände geraten sind. Todoist-Token neu erzeugen, geheime Kalenderadresse zurücksetzen, Spotify-Zugriff in den Kontoeinstellungen entziehen.
+- Setze Zugänge zurück, wenn du den Verdacht hast, dass sie in falsche Hände geraten sind. Todoist-Token neu erzeugen, geheime Kalenderadresse zurücksetzen.
 
 ---
 
@@ -381,15 +328,13 @@ Die Erweiterung hat **keinen** Zugriff auf deine anderen Tabs, deinen Verlauf od
 - Bis zu fünf Kalender, aber nur Termine des heutigen Tages, kein Zeitraum.
 - Sehr komplexe Terminserien mit ungewöhnlichen Regeln werden eventuell falsch angezeigt.
 - Wetter nur in Grad Celsius.
-- Spotify funktioniert nur mit Premium und braucht ein geöffnetes Spotify auf einem Gerät.
-- Der Tagwerk-Ordner und das Speichern in einen Obsidian-Ordner brauchen den Ordnerzugriff des Browsers, den Brave standardmäßig sperrt.
+- Der Tagwerk-Ordner braucht den Ordnerzugriff des Browsers, den Brave standardmäßig sperrt.
 - Nach einem Browserneustart fragt der Browser vor dem ersten Schreiben in einen Ordner einmal nach der Erlaubnis.
 - Das Passwort des Tagwerk-Ordners lässt sich nicht zurücksetzen.
-- Timer-Stand, Spotify-Login, Statistik und eigenes Hintergrundbild sind pro Browser-Profil getrennt.
-- Joplin funktioniert nur, wenn Joplin am selben Computer läuft und der Web Clipper eingeschaltet ist.
+- Timer-Stand, Statistik und eigenes Hintergrundbild sind pro Browser-Profil getrennt.
 - Der Update-Hinweis informiert nur, er installiert nichts.
 - Freedom kann nicht automatisch gestartet werden, weil Freedom keine Schnittstelle dafür anbietet.
-- Todoist und Spotify können ihre Schnittstellen ändern. Dann kann es sein, dass Funktionen nicht mehr gehen, ohne dass ich es mitbekomme.
+- Todoist kann seine Schnittstelle ändern. Dann kann es sein, dass Funktionen nicht mehr gehen, ohne dass ich es mitbekomme.
 - Keine Übersetzung. Die Oberfläche ist auf Deutsch.
 
 ---
@@ -406,12 +351,11 @@ Die Erweiterung hat **keinen** Zugriff auf deine anderen Tabs, deinen Verlauf od
 | `fm.js`, `breath.js` | Fokusmodus mit Ring-Timer und die Atempause |
 | `background.js` | Der eigentliche Timer, der auch bei geschlossenem Tab weiterläuft |
 | `sounds.js`, `offscreen.html`, `offscreen.js` | Klänge |
-| `spotify.js`, `player.js` | Spotify-Login, Steuerung, Playlists und die Spotify-Karte |
-| `dock.js`, `icons.js` | Symbole an den Bildschirmrändern für versteckte Elemente, Symbole als Inline-SVG |
+| `icons.js` | Symbole als Inline-SVG |
 | `themes.js` | Farbthemen, Schriften und Stil-Vorlagen |
 | `settings-core.js` | Aufbau, Prüfung und Umwandlung der Einstellungen |
-| `settings-ui.js`, `settings/` | Einstellungsdialog: Bausteine und Dialog in `settings-ui.js`, die Reiter in `settings/look.js` (Design, Hintergrund), `general.js` (Allgemein, Tastenkürzel, Daten), `time.js` (Uhr, Fokus, Countdown) und `sources.js` (Aufgaben, Kalender, Wetter, Musik, Notizen) |
-| `maintask.js`, `qa.js`, `notes.js`, `md.js`, `countdown.js`, `stats.js`, `shortcuts.js` | Hauptaufgabe, Schnelleingabe, Notiz mit Joplin und Obsidian, Markdown-Vorschau, Countdown, Statistik, Tastenkürzel |
+| `settings-ui.js`, `settings/` | Einstellungsdialog: Bausteine und Dialog in `settings-ui.js`, die Reiter in `settings/look.js` (Design, Hintergrund), `general.js` (Allgemein, Tastenkürzel, Daten), `time.js` (Uhr, Fokus, Countdown) und `sources.js` (Aufgaben, Kalender, Wetter) |
+| `maintask.js`, `qa.js`, `countdown.js`, `stats.js`, `shortcuts.js` | Hauptaufgabe, Schnelleingabe, Countdown, Statistik, Tastenkürzel |
 | `onboarding.html`, `onboarding.js`, `onboarding.css` | Einführung beim ersten Start |
 | `vault.js`, `datadir.js`, `sync.js` | Verschlüsselung, der Tagwerk-Ordner und sein Abgleich |
 | `update.js` | Prüft einmal am Tag, ob es auf GitHub eine neuere Version gibt. Wer das Projekt forkt, trägt oben in der Datei sein eigenes Repository ein |
@@ -423,7 +367,7 @@ Die Erweiterung hat **keinen** Zugriff auf deine anderen Tabs, deinen Verlauf od
 
 Es gibt keinen Build-Schritt und keine fremden Bibliotheken.
 
-**Tests:** Öffne in der installierten Erweiterung die Seite `chrome-extension://<ID>/tests/index.html`. Die ID steht unter `brave://extensions` oder `chrome://extensions`. Die Seite prüft ohne Netz die Einstellungen samt Migration, die Verschlüsselung, den Markdown-Renderer, den Fokus-Plan, das Lesen von Kalendern, die Aufgabenfilter, die Farbeingaben und den Versionsvergleich. Vor jeder neuen Version einmal öffnen: Oben muss „Alle … Tests bestanden“ stehen.
+**Tests:** Öffne in der installierten Erweiterung die Seite `chrome-extension://<ID>/tests/index.html`. Die ID steht unter `brave://extensions` oder `chrome://extensions`. Die Seite prüft ohne Netz die Einstellungen samt Migration, die Verschlüsselung, den Fokus-Plan, das Lesen von Kalendern, die Aufgabenfilter, die Farbeingaben und den Versionsvergleich. Vor jeder neuen Version einmal öffnen: Oben muss „Alle … Tests bestanden“ stehen.
 
 ---
 

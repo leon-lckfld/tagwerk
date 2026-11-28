@@ -78,30 +78,11 @@ let S = null;
 const renderers = [];
 function onRender(fn) { renderers.push(fn); }
 
-/* Sichtbarkeit je Element: "off" (ausgeschaltet), "hidden" (nur Symbol am Rand), "shown" (immer da).
-   Versteckte Elemente lassen sich über ihr Symbol für diesen Tab einblenden (peek). */
-const peek = new Set();
-function modState(k) { return !S.modules[k] ? "off" : S.dock[k] === "hidden" ? "hidden" : "shown"; }
-function modVisible(k) { const st = modState(k); return st === "shown" || (st === "hidden" && peek.has(k)); }
+/* Elemente sind ein- oder ausgeschaltet (Einstellungen, Allgemein). Ausgeschaltete verschwinden ganz. */
 function applyModules() {
   for (const k of Object.keys(S.modules)) {
-    const st = modState(k);
-    const pop = st === "hidden" && peek.has(k);
-    $$(`[data-module="${k}"]`).forEach((n) => {
-      n.classList.toggle("off", st === "off");
-      n.classList.toggle("tucked", st === "hidden" && !peek.has(k));
-      // Eingeblendet über das Symbol: schwebt neben dem Symbol am Rand (dock.js)
-      n.classList.toggle("pop", pop);
-      if (pop && typeof dockPos === "function") n.dataset.pop = dockPos(k); else delete n.dataset.pop;
-    });
+    $$(`[data-module="${k}"]`).forEach((n) => n.classList.toggle("off", !S.modules[k]));
   }
-  if (typeof renderDock === "function") renderDock();
-}
-/* Element einblenden (true), ausblenden (false) oder umschalten (ohne Angabe) */
-function peekModule(k, on) {
-  if (on === undefined) on = !peek.has(k);
-  if (on) peek.add(k); else peek.delete(k);
-  applyModules();
 }
 
 async function renderAll() {

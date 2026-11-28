@@ -37,49 +37,14 @@
         <button id="focus-expand" class="ibtn" data-icon="expand" title="Fokusmodus öffnen" hidden></button>
         <button id="focus-stats" class="ibtn" data-icon="stats" title="Statistik"></button>
         <button id="focus-breath" class="ibtn" data-icon="breath" title="Atempause" hidden></button>
-        <button id="pl-start" class="ibtn" data-icon="music" title="Spotify-Playlist starten" hidden></button>
         <a id="freedom" class="ibtn" target="_blank" rel="noopener" data-icon="shield" title="Freedom öffnen" hidden></a>
       </div>
-    </div>
-  </section>
-
-  <!-- Spotify: läuft gerade, Steuerung und deine Playlists -->
-  <section id="music" class="card music" data-module="player">
-    <header><span class="ttl">Spotify</span></header>
-    <div class="body">
-      <div id="mu-now" class="mu-now" hidden>
-        <img id="mu-cover" alt="" referrerpolicy="no-referrer">
-        <div class="mu-text"><div id="mu-title"></div><div id="mu-artist"></div></div>
-        <div class="mu-bar"><div id="mu-bar"></div></div>
-        <div class="mu-btns">
-          <button id="mu-shuffle" class="ibtn sm" data-icon="shuffle" title="Zufällige Reihenfolge"></button>
-          <button id="mu-prev" class="ibtn" data-icon="prev" title="Zurück"></button>
-          <button id="mu-pp" class="ibtn big" data-icon="play" title="Abspielen"></button>
-          <button id="mu-next" class="ibtn" data-icon="next" title="Weiter"></button>
-          <span class="sm-spacer"></span>
-        </div>
-      </div>
-      <div id="mu-idle" class="mu-idle" hidden></div>
-      <div id="mu-head" class="mu-head" hidden><span>Deine Playlists</span><button id="mu-refresh" class="ibtn sm" data-icon="refresh" title="Playlists neu laden"></button></div>
-      <ul id="mu-lists" class="mu-lists"></ul>
-      <div id="mu-msg" class="status"></div>
     </div>
   </section>
   </aside>
 
   <!-- Mitte -->
   <main>
-    <!-- Spotify-Leiste im Fokusmodus: nur sichtbar, während etwas läuft -->
-    <div id="player" class="nowplaying" hidden>
-      <img id="pl-cover" alt="" referrerpolicy="no-referrer">
-      <div class="pl-text"><div id="pl-title"></div><div id="pl-artist"></div></div>
-      <div class="pl-btns">
-        <button id="pl-prev" data-icon="prev" title="Zurück"></button>
-        <button id="pl-playpause" data-icon="pause" title="Pausieren"></button>
-        <button id="pl-next" data-icon="next" title="Weiter"></button>
-      </div>
-      <div class="pl-bar"><div id="pl-bar"></div></div>
-    </div>
     <div data-module="clock" class="center">
       <div id="clock"></div>
       <div id="date"></div>
@@ -107,17 +72,6 @@
           <div id="task-status" class="status"></div>
         </div>
       </section>
-      <section id="notes" class="card panel" data-module="notes">
-        <header><span class="ttl">Notiz</span></header>
-        <div class="body">
-          <div class="seg note-seg"><button type="button" id="note-tab-edit" class="on">Schreiben</button><button type="button" id="note-tab-preview">Vorschau</button></div>
-          <textarea id="note-text" rows="5" placeholder="Gedanke festhalten. Markdown geht: # Titel, **fett**, - Liste, [ ] Aufgabe. Die erste Zeile wird der Titel."></textarea>
-          <div id="note-preview" class="md" tabindex="-1" hidden></div>
-          <div class="note-btns"><button id="note-joplin" class="primary" hidden>Joplin</button><button id="note-obsidian" class="primary" hidden>Obsidian</button><button id="note-clear" class="ibtn sm" data-icon="trash" title="Notiz leeren"></button></div>
-          <div id="note-hint" class="hint-text"></div>
-          <div id="note-msg" class="status"></div>
-        </div>
-      </section>
       <section id="events" class="card panel" data-module="events">
         <header><span class="ttl">Termine heute</span></header>
         <div class="body">
@@ -128,15 +82,11 @@
     </div>
   </main>
 
-  <!-- Wetter: Orte nebeneinander. Auf sehr breiten Bildschirmen oben rechts, sonst als Leiste über der Uhr -->
-  <section id="weather" class="card weather" data-module="weather" hidden>
-    <header><span class="ttl">Wetter</span></header>
-    <div class="body"><div id="weather-cards"></div></div>
+  <!-- Wetter: ohne Rahmen oben rechts in der Ecke, Orte untereinander -->
+  <section id="weather" class="weather" data-module="weather" aria-label="Wetter" hidden>
+    <div id="weather-cards"></div>
   </section>
   </div>
-
-  <!-- Symbole am Rand für versteckte Elemente (dock.js) -->
-  <nav id="dock" class="dock" aria-label="Versteckte Elemente" hidden></nav>
 
   <!-- Fokusmodus -->
   <div id="fm" hidden>
@@ -160,7 +110,6 @@
         <button id="fm-skip" data-icon="next" title="Zum nächsten Schritt springen"></button>
         <button id="fm-stop" data-icon="stop" title="Abbrechen"></button>
         <button id="fm-breath" data-icon="breath" title="Atempause" hidden></button>
-        <button id="fm-plstart" data-icon="music" title="Spotify-Playlist starten" hidden></button>
       </div>
       <div id="fm-task" class="fm-task"></div>
     </div>
@@ -192,7 +141,6 @@
 
   <footer>
     <span id="credit"></span>
-    <span id="pl-msg" class="hint warn" hidden></span>
     <span id="update-hint" class="hint" hidden></span>
     <span id="sync-hint" class="hint warn" hidden></span>
     <button id="open-settings" class="gear" data-icon="gear" title="Einstellungen"></button>
@@ -227,9 +175,7 @@
   <script src="sounds.js"></script>
   <script src="vault.js"></script>
   <script src="ical.js"></script>
-  <script src="spotify.js"></script>
   <script src="core.js"></script>
-  <script src="dock.js"></script>
   <script src="clock.js"></script>
   <script src="tasks-logic.js"></script>
   <script src="tasks.js"></script>
@@ -238,14 +184,11 @@
   <script src="bg.js"></script>
   <script src="update.js"></script>
   <script src="focus.js"></script>
-  <script src="player.js"></script>
   <script src="datadir.js"></script>
   <script src="sync.js"></script>
   <script src="maintask.js"></script>
   <script src="qa.js"></script>
   <script src="countdown.js"></script>
-  <script src="md.js"></script>
-  <script src="notes.js"></script>
   <script src="fm.js"></script>
   <script src="breath.js"></script>
   <script src="stats.js"></script>

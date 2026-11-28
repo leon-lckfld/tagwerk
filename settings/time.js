@@ -42,7 +42,7 @@ BUILD.focus = function (b) {
   b.append(check("focus.notify", "Benachrichtigung am Ende jedes Abschnitts"));
   b.append(section("Fokusmodus"));
   b.append(check("focus.focusMode", "Beim Start einer Session auf eine ruhige Vollbild-Ansicht wechseln"));
-  b.append(note("Der Fokusmodus zeigt den Timer groß, deine Aufgabe, was du heute geschafft hast und deinen nächsten Termin. Spotify bleibt sichtbar. Mit Verkleinern kommst du jederzeit zur normalen Seite zurück."));
+  b.append(note("Der Fokusmodus zeigt den Timer groß, deine Aufgabe, was du heute geschafft hast und deinen nächsten Termin. Mit Verkleinern kommst du jederzeit zur normalen Seite zurück."));
   b.append(check("focus.lockTask", "Aufgabe festhalten: Während einer Session erst nach dem Abhaken eine neue wählen"));
   b.append(field("Atempause", select("focus.breathing", [["off", "Aus"], ["manual", "Nur auf Knopfdruck"], ["suggest", "Nach jeder Session vorschlagen"]]), "Eine Minute ruhig atmen: 4 Sekunden ein, 6 Sekunden aus. Standardmäßig aus."));
   b.append(section("Sounds"));

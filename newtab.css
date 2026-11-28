@@ -1,6 +1,6 @@
 /* Tagwerk – Stile für die Neuer-Tab-Seite (die Einführung nutzt sie mit, dazu onboarding.css).
-   Aufbau: 1 Schrift · 2 Grundlagen · 3 Raster · 4 Karten · 5 Fokus · 6 Wetter · 7 Mitte · 8 Spotify
-           9 Aufgaben · 10 Notiz · 11 Termine · 12 Fußzeile · 13 Fokusmodus · 14 Dialoge · 15 Themes · 16 Bildschirmgrößen
+   Aufbau: 1 Schrift · 2 Grundlagen · 3 Raster · 4 Karten · 5 Fokus · 6 Wetter · 7 Mitte
+           9 Aufgaben · 11 Termine · 12 Fußzeile · 13 Fokusmodus · 14 Dialoge · 15 Themes · 16 Bildschirmgrößen
    Farben und Maße kommen als Variablen aus themes.js (applyTheme). Bildschirmgrößen stehen am Ende, weil sie Grundregeln überschreiben. */
 
 /* ===== 1 Schrift: DM Sans aus dem Logo, liegt im Ordner fonts (SIL Open Font License). Kein Abruf aus dem Internet. ===== */
@@ -35,7 +35,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 a { color: var(--accent); }
 #bg { position: fixed; inset: 0; background-size: cover; background-position: center; z-index: 0; }
 #shade { position: fixed; inset: 0; background: var(--shade); z-index: 0; }
-.off, .tucked { display: none !important; }
+.off { display: none !important; }
 [hidden] { display: none !important; }
 
 .muted { color: var(--muted); font-size: .85rem; margin-bottom: 8px; }
@@ -52,25 +52,20 @@ button.primary:hover { filter: brightness(1.08); }
 .check.big:hover:not(:disabled) { background: var(--tint3); }
 
 /* ===== 3 Raster ohne Überlappung =====
-   Spalten passen sich an, je nachdem welche Elemente an sind. Kein z-index am Raster, damit die Spotify-Leiste
-   im Fokusmodus über der Abdeckung liegen kann. Breit (ab 1900 px): Fokus links, Mitte, Wetter rechts.
-   Mittel: Wetter als Leiste über der Uhr. Schmal: alles untereinander (siehe Abschnitt 16). */
+   Fokus links, Mitte, rechts der Platz für das Wetter (das selbst fest oben rechts in der Ecke sitzt).
+   Ist links oder rechts etwas an, bekommen beide Seiten gleich viel Platz, damit die Mitte mittig bleibt.
+   Schmal: alles untereinander (siehe Abschnitt 16). */
 #layout {
   --side: 0px; position: relative; display: grid; column-gap: 18px; height: 100%; min-height: 0; overflow: hidden;
   grid-template-columns: minmax(var(--side), 1fr) minmax(0, 980px) minmax(var(--side), 1fr);
-  grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "l w ." "l m ."; align-items: start; padding: 14px 14px 0;
+  grid-template-rows: minmax(0, 1fr); grid-template-areas: "l m ."; align-items: start; padding: 14px 14px 0;
 }
-body.has-dock #layout { padding-left: 64px; padding-right: 64px; }
-#layout:has(> #side-l > .card:not(.off):not(.tucked):not(.pop):not([hidden])) { --side: 272px; }
+#layout:has(> #side-l > .card:not(.off):not([hidden])),
+#layout:has(> .weather:not(.off):not([hidden])) { --side: 272px; }
 .side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 #side-l { grid-area: l; align-items: flex-start; align-self: stretch; min-height: 0; overflow: hidden; padding-bottom: 14px; }
 #side-l > .card { flex: none; }
-#side-l > .music { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
-#side-l > .music > .body { min-height: 0; display: flex; flex-direction: column; }
-#side-l > .music > .body > * { flex: none; }
-#side-l > .music > .body > .mu-lists { flex: 0 1 auto; min-height: 96px; }
-#side-l:not(:has(> .card:not(.off):not(.tucked):not(.pop):not([hidden]))) { visibility: hidden; }
-#layout > .weather { grid-area: w; justify-self: center; margin-bottom: 6px; }
+#side-l:not(:has(> .card:not(.off):not([hidden]))) { visibility: hidden; }
 #layout > main {
   grid-area: m; align-self: stretch; min-width: 0; min-height: 0; overflow: hidden;
   display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 14px; padding: 6px 0 14px;
@@ -125,75 +120,21 @@ body.has-dock #layout { padding-left: 64px; padding-right: 64px; }
 .ibtn.sm { width: 28px; height: 28px; } .ibtn.sm .ico { width: 15px; height: 15px; }
 .ibtn.big { width: 42px; height: 42px; border-radius: 50%; background: var(--accent); color: var(--on-accent); }
 .ibtn.big:hover { filter: brightness(1.08); background: var(--accent); color: var(--on-accent); }
-.ibtn:focus-visible, .f-btns button:focus-visible, .dock-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ibtn:focus-visible, .f-btns button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 button.primary.icon-only { display: inline-flex; align-items: center; justify-content: center; }
 
-/* ===== 5b Symbole an den Rändern (versteckte Elemente, dock.js) =====
-   tl oben links · lm links Mitte · bl unten links · bc unten Mitte · br unten rechts (neben dem Zahnrad) · tr oben rechts · rm rechts Mitte */
-.dock-grp {
-  position: fixed; z-index: 7; display: flex; gap: 4px; padding: 4px;
-  background: var(--glass); border: 1px solid var(--glass-b); border-radius: 14px;
-  backdrop-filter: blur(var(--blur)); -webkit-backdrop-filter: blur(var(--blur)); box-shadow: var(--shadow);
+/* ===== 6 Wetter: ohne Rahmen oben rechts in der Ecke, rechtsbündig, wirkt wie ein Teil des Hintergrunds ===== */
+.weather {
+  position: fixed; top: 14px; right: 18px; z-index: 1; max-width: 240px;
+  text-align: right; pointer-events: none; text-shadow: 0 1px 8px rgba(0,0,0,.35);
 }
-.dock-grp[data-pos="tl"] { top: 10px; left: 10px; }
-.dock-grp[data-pos="lm"] { left: 10px; top: 50%; transform: translateY(-50%); flex-direction: column; }
-.dock-grp[data-pos="bl"] { left: 10px; bottom: 8px; }
-.dock-grp[data-pos="bc"] { left: 50%; bottom: 8px; transform: translateX(-50%); }
-.dock-grp[data-pos="br"] { right: 52px; bottom: 8px; }
-.dock-grp[data-pos="tr"] { top: 10px; right: 10px; }
-.dock-grp[data-pos="rm"] { right: 10px; top: 50%; transform: translateY(-50%); flex-direction: column; }
-body:has(.dock-grp[data-pos="br"]) footer .gear { margin-left: 64px; }
-
-/* Über das Symbol eingeblendet: schwebt neben seinem Symbol, Inhalt scrollt notfalls innen */
-.pop {
-  position: fixed !important; z-index: 9; margin: 0 !important; visibility: visible;
-  max-height: calc(100vh - 128px); max-width: calc(100vw - 84px);
-  display: flex; flex-direction: column; animation: pop-in .14s ease-out;
-}
-.pop > .body { min-height: 0; overflow-y: auto; }
-.pop.panel { flex: none; width: 380px; }
-#notes.pop { width: 460px; }
-.pop:not(.card) {
-  padding: 14px 18px; background: var(--glass); border: 1px solid var(--glass-b); border-radius: var(--radius);
-  backdrop-filter: blur(var(--blur)); -webkit-backdrop-filter: blur(var(--blur)); box-shadow: var(--shadow);
-}
-#countdowns.pop { flex-direction: row; }
-.main-task.pop { width: min(620px, calc(100vw - 84px)); }
-.pop[data-pop="tl"] { top: 62px; left: 10px; }
-.pop[data-pop="lm"] { left: 62px; top: 50%; transform: translateY(-50%); }
-.pop[data-pop="bl"] { left: 10px; bottom: 60px; }
-.pop[data-pop="bc"] { left: 50%; bottom: 60px; transform: translateX(-50%); }
-.pop[data-pop="br"] { right: 10px; bottom: 60px; }
-.pop[data-pop="tr"] { right: 10px; top: 62px; }
-.pop[data-pop="rm"] { right: 62px; top: 50%; transform: translateY(-50%); }
-@keyframes pop-in { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .pop { animation: none; } }
-
-.dock-btn { position: relative; width: 40px; height: 40px; border-radius: 11px; color: var(--muted); }
-.dock-btn .ico { width: 20px; height: 20px; }
-.dock-btn.on { background: var(--tint2); color: var(--fg); }
-.dock-btn .badge:empty { display: none; }
-.dock-btn .badge {
-  position: absolute; left: calc(100% + 8px); top: 50%; transform: translateY(-50%); white-space: nowrap;
-  padding: 3px 8px; border-radius: 999px; font-size: .75rem; font-weight: 600; font-variant-numeric: tabular-nums;
-  background: var(--focus); color: #fff; box-shadow: var(--shadow); pointer-events: none;
-}
-.dock-btn.live:not(:has(.badge:not(:empty)))::after { content: ""; position: absolute; right: 6px; top: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--break); }
-body.fm-open .dock { display: none; }
-
-/* ===== 6 Wetter: Orte nebeneinander, kompakt, bricht bei wenig Platz um ===== */
-.weather { width: fit-content; max-width: 100%; }
-.weather .body { padding: 0 12px 10px; }
-#weather-cards { display: flex; flex-direction: row; flex-wrap: wrap; gap: 0; }
-.wcard { padding: 0 14px; border-left: 1px solid var(--glass-b); min-width: 128px; flex: 1 1 128px; }
-.wcard:first-child { padding-left: 0; border-left: 0; }
-.wcard:last-child { padding-right: 0; }
+#weather-cards { display: flex; flex-direction: column; align-items: flex-end; gap: 14px; }
 .wname { font-weight: 600; font-size: .85rem; white-space: nowrap; }
-.wnow { display: flex; align-items: center; gap: 6px; }
+.wnow { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
 .wicon { font-size: 1.25rem; } .wtemp { font-size: 1.45rem; font-weight: 600; }
 .wdesc { font-size: .72rem; color: var(--muted); white-space: nowrap; }
-.wnext { display: flex; gap: 6px; margin-top: 4px; }
-.wslot { flex: 1; text-align: center; font-size: .68rem; line-height: 1.25; }
+.wnext { display: flex; justify-content: flex-end; gap: 10px; margin-top: 4px; }
+.wslot { text-align: center; font-size: .68rem; line-height: 1.25; }
 .wslot .wt { color: var(--muted); } .wslot .wr { color: var(--accent); min-height: 1em; }
 .wsun { font-size: .68rem; color: var(--muted); margin-top: 4px; white-space: pre; }
 
@@ -225,56 +166,6 @@ body.fm-open .dock { display: none; }
 .main-row.done .main-text { text-decoration: line-through; opacity: .6; }
 .main-row.done .check.big { background: var(--fg); }
 
-/* ===== 8 Spotify-Leiste oben in der Mitte (nur sichtbar, solange etwas läuft) ===== */
-.nowplaying {
-  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 12px;
-  width: min(440px, 100%); padding: 7px 10px 7px 7px; border-radius: 999px;
-  background: var(--glass); border: 1px solid var(--glass-b); backdrop-filter: blur(var(--blur)); -webkit-backdrop-filter: blur(var(--blur)); box-shadow: var(--shadow);
-}
-.nowplaying:has(#pl-cover[hidden]) { padding-left: 16px; }
-#pl-cover { grid-column: 1; grid-row: 1 / 3; width: 38px; height: 38px; border-radius: 50%; object-fit: cover; background: var(--tint); }
-.nowplaying .pl-text { grid-column: 2; grid-row: 1; min-width: 0; line-height: 1.25; }
-.pl-text div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#pl-title { font-size: .9rem; font-weight: 600; } #pl-artist { font-size: .78rem; color: var(--muted); }
-.nowplaying .pl-btns { grid-column: 3; grid-row: 1 / 3; display: flex; gap: 2px; }
-.pl-btns button { display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; width: 32px; height: 32px; border-radius: 50%; }
-.pl-btns button:hover { background: var(--tint2); }
-.pl-btns .ico { width: 16px; height: 16px; }
-.pl-bar { grid-column: 2; grid-row: 2; height: 3px; background: var(--tint2); border-radius: 3px; overflow: hidden; }
-#pl-bar { height: 100%; background: var(--accent); width: 0; }
-/* Die Leiste gibt es nur im Fokusmodus, sonst übernimmt die Spotify-Karte */
-body:not(.fm-open) #player { display: none !important; }
-
-/* Spotify-Karte: läuft gerade, Steuerung, Playlists als Kacheln */
-.music { width: 260px; max-width: 100%; }
-.mu-now { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 4px 12px; align-items: center; margin-bottom: 10px; }
-#mu-cover { grid-row: 1 / 3; width: 56px; height: 56px; border-radius: 8px; object-fit: cover; background: var(--tint); }
-.mu-now:has(#mu-cover[hidden]) { grid-template-columns: minmax(0, 1fr); }
-.mu-text { min-width: 0; line-height: 1.25; }
-.mu-text div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#mu-title { font-weight: 600; font-size: .92rem; } #mu-artist { font-size: .8rem; color: var(--muted); }
-.mu-bar { height: 3px; background: var(--tint2); border-radius: 3px; overflow: hidden; align-self: start; }
-#mu-bar { height: 100%; width: 0; background: var(--accent); transition: width .5s linear; }
-.mu-btns { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 6px; }
-.mu-btns .sm-spacer { width: 28px; }
-.mu-idle { font-size: .85rem; color: var(--muted); margin-bottom: 8px; }
-.mu-idle .linkbtn { display: block; }
-.mu-head { display: flex; align-items: center; justify-content: space-between; font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 2px 0 6px; }
-.mu-lists { list-style: none; margin: 0; padding: 0 4px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 8px; overflow-y: auto; min-height: 0; max-height: 330px; }
-.mu-lists li { position: relative; min-width: 0; }
-.mu-lists li.mu-empty { grid-column: 1 / -1; font-size: .85rem; color: var(--muted); }
-.mu-pl { display: flex; flex-direction: column; gap: 4px; width: 100%; padding: 0; border: 0; background: none; text-align: left; }
-.mu-art { display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: var(--tint2); color: var(--muted); transition: transform .12s; }
-.mu-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.mu-pl:hover .mu-art { transform: scale(1.04); }
-.mu-name { font-size: .72rem; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
-.mu-lists li.playing .mu-art { outline: 2px solid var(--break); outline-offset: 1px; }
-.mu-lists li.playing .mu-name { color: var(--fg); font-weight: 600; }
-.mu-pin { position: absolute; top: 3px; right: 3px; background: rgba(0,0,0,.55); color: #fff; opacity: 0; }
-.mu-pin:hover { background: rgba(0,0,0,.75); color: #fff; }
-.mu-lists li:hover .mu-pin, .mu-pin:focus-visible, .mu-lists li.focus .mu-pin { opacity: 1; }
-.mu-lists li.focus .mu-pin { color: #ffd166; }
-
 /* ===== 9 Aufgaben mit Schnelleingabe und Stern ===== */
 #task-list, #event-list { list-style: none; margin: 0; padding: 0; }
 #tasks.scroll #task-list { max-height: 270px; overflow-y: auto; padding-right: 6px; }
@@ -293,27 +184,8 @@ body:not(.fm-open) #player { display: none !important; }
 .star { background: none; border: 0; color: var(--muted); font-size: 1.05rem; line-height: 1; padding: 2px 4px; border-radius: 6px; opacity: .45; flex: none; }
 li:hover .star, .star.on { opacity: 1; } .star.on { color: #ffd166; } .star:hover { background: var(--tint2); }
 #qa-form { display: flex; gap: 6px; margin-bottom: 8px; }
-#qa-form input, #note-text { flex: 1; width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--glass-b); background: var(--input); color: var(--fg); font: inherit; font-size: .9rem; }
+#qa-form input { flex: 1; width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--glass-b); background: var(--input); color: var(--fg); font: inherit; font-size: .9rem; }
 #qa-form button.primary { width: 38px; padding: 0; font-size: 1.2rem; }
-
-/* ===== 10 Notiz in Markdown =====
-   Eingeklappt einzeilig (Zeilenhöhe = Feldhöhe, damit nur die erste Zeile zu sehen ist), groß erst beim Schreiben.
-   Schreiben/Vorschau, Knöpfe und Hinweis erscheinen dann mit. */
-#note-text { display: block; resize: none; height: 38px; min-height: 0; overflow: hidden; white-space: nowrap; line-height: 36px; padding-block: 0; transition: height .18s ease; }
-#notes:focus-within #note-text { height: 220px; overflow: auto; white-space: pre-wrap; line-height: 1.45; padding-block: 8px; }
-#notes:not(:focus-within) .note-seg, #notes:not(:focus-within) .note-btns, #notes:not(:focus-within) #note-hint { display: none; }
-#note-preview:focus { outline: none; }
-.note-seg { width: fit-content; margin-bottom: 8px; }
-.note-seg button { padding: 4px 12px; }
-.note-btns { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
-.note-btns .primary { width: auto; flex: none; padding: 7px 14px; }
-.md { min-height: 90px; max-height: 260px; overflow-y: auto; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--glass-b); background: var(--input); font-size: .9rem; line-height: 1.45; }
-.md > :first-child { margin-top: 0; } .md > :last-child { margin-bottom: 0; }
-.md h2, .md h3, .md h4, .md h5 { margin: .8em 0 .3em; line-height: 1.2; } .md h2 { font-size: 1.2rem; } .md h3 { font-size: 1.05rem; } .md h4, .md h5 { font-size: .95rem; }
-.md p { margin: .4em 0; } .md ul, .md ol { margin: .4em 0; padding-left: 1.3em; } .md li.md-task { list-style: none; margin-left: -1.1em; }
-.md code { background: var(--tint2); padding: 1px 5px; border-radius: 4px; font-size: .85em; } .md pre { background: var(--tint2); padding: 8px; border-radius: 6px; overflow-x: auto; } .md pre code { background: none; padding: 0; }
-.md blockquote { margin: .4em 0; padding-left: 10px; border-left: 3px solid var(--tint3); color: var(--muted); } .md hr { border: 0; border-top: 1px solid var(--glass-b); }
-.md-wiki { color: var(--accent); }
 
 /* ===== 11 Termine ===== */
 #event-list li { display: flex; gap: 12px; padding: 7px 0 7px 10px; border-left: 3px solid var(--cal, var(--accent)); margin-bottom: 6px; background: var(--tint); border-radius: 0 8px 8px 0; }
@@ -344,7 +216,6 @@ footer a { color: var(--muted); }
    "safe center" verhindert, dass oben etwas abgeschnitten wird, wenn es doch knapp wird. */
 #fm { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: rgba(8,10,16,.86); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(10px); overflow: hidden; padding: 24px 20px 84px; }
 body.fm-open .focus, body.fm-open footer, body.fm-open .weather { display: none; }
-body.fm-open .nowplaying { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 25; }
 .fm-min { position: fixed; top: 14px; left: 14px; width: 40px; height: 40px; border: 1px solid var(--glass-b); background: var(--glass); color: var(--fg); }
 .fm-min:hover { background: var(--tint2); }
 .fm-center { display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 10px; width: min(520px, 100%); max-height: 100%; min-height: 0; }
@@ -437,11 +308,6 @@ input[type="file"] { color: var(--muted); font-size: .85rem; }
 #settings button.danger { border-color: var(--danger); color: #ff9b9b; }
 
 /* Einstellungen: Design (Vorlagen, Farbthemen, eigene Farben) */
-.modgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 6px 22px; margin-bottom: 8px; }
-.modrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 3px 0; }
-.modname { display: flex; align-items: center; gap: 9px; font-size: .9rem; }
-.modname .ico { width: 17px; height: 17px; color: var(--muted); }
-#settings .modrow select { width: 150px; flex: none; }
 .persona { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--glass-b); margin-bottom: 8px; background: var(--tint); }
 .persona .pt { flex: 1; } .persona b { display: block; } .persona span { font-size: .8rem; color: var(--muted); }
 .theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
@@ -503,18 +369,14 @@ html[data-theme="hacker"] button.primary, html[data-theme="hacker"] .f-btns butt
 html[data-theme="minimal"] .card { backdrop-filter: none; }
 
 /* ===== 16 Bildschirmgrößen und Bewegung ===== */
-@media (min-width: 1900px) {
-  #layout { grid-template-areas: "l m w"; grid-template-rows: 1fr; }
-  #layout:has(> .weather:not(.off):not(.tucked):not(.pop):not([hidden])) { --side: 272px; }
-  #layout > .weather { justify-self: end; margin: 0; }
-}
-/* Schmal: Wetter oben, Mitte darunter. Fokus und Spotify schweben links über dem Inhalt, damit nichts gescrollt werden muss. */
+/* Schmal: nur die Mitte im Raster. Der Fokus schwebt links über dem Inhalt, das Wetter bleibt oben rechts
+   und zeigt nur noch das Wichtigste, damit nichts gescrollt werden muss. */
 @media (max-width: 1100px) {
-  #layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "w" "m"; gap: 10px; }
+  #layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "m"; gap: 10px; }
   #side-l { position: fixed; left: 14px; top: 14px; bottom: 60px; z-index: 8; pointer-events: none; padding: 0; visibility: visible; }
-  body.has-dock #side-l { left: 64px; }
   #side-l > .card { pointer-events: auto; }
-  #side-l:not(:has(> .card:not(.off):not(.tucked):not([hidden]))) { display: none; }
+  #side-l:not(:has(> .card:not(.off):not([hidden]))) { display: none; }
+  .weather .wnext, .weather .wsun { display: none; }
 }
 @media (max-width: 900px) {
   #fm-side { display: none; }
