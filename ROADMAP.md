@@ -2,16 +2,18 @@
 
 Tagwerk bleibt zuerst eine Neuer-Tab-Seite. Alle Kernfunktionen müssen im Browser ohne Desktop-Software funktionieren. Der spätere Windows-Companion soll denselben Stil und wenige ausgewählte Informationen zeigen. Die Technik ist offen.
 
-## Jetzt · Browser stabilisieren
+## Erledigt mit 0.10.0 · Browser stabilisieren
 
-- [ ] Vor jeder Veröffentlichung die vorhandene Testsuite unter `tests/index.html` ausführen. Für reproduzierbare Fehler nach Möglichkeit einen Regressionstest ergänzen.
-- [ ] In Brave mit mehreren Tabs, nach Standby und nach einem Neustart prüfen, ob Fokuszeit und Hauptaufgabe konsistent bleiben und Sessions nur einmal zählen.
-- [ ] Offlinebetrieb, abgelaufene Zugänge und einzelne fehlerhafte Kalender testen. Andere Bereiche sollen benutzbar bleiben. Veraltete Daten kennzeichnen.
-- [ ] Beim Update prüfen, ob Einstellungen erhalten bleiben. Bekannte Einschränkungen und Testergebnisse dokumentieren.
+Ergebnisse und Einschränkungen: [tests/ergebnisse.md](tests/ergebnisse.md)
 
-**Ziel für den nächsten Schritt** — Die Tests bestehen, die Kernabläufe funktionieren in Brave und es gibt keine bekannten offenen Fehler mit Datenverlust oder doppelten Aufgaben bzw. Sessions.
+- [x] (gilt weiter für jede Version) Vor jeder Veröffentlichung die vorhandene Testsuite unter `tests/index.html` ausführen. Für reproduzierbare Fehler nach Möglichkeit einen Regressionstest ergänzen.
+- [x] In Brave mit mehreren Tabs, nach Standby und nach einem Neustart prüfen, ob Fokuszeit und Hauptaufgabe konsistent bleiben und Sessions nur einmal zählen.
+- [x] Offlinebetrieb, abgelaufene Zugänge und einzelne fehlerhafte Kalender testen. Andere Bereiche sollen benutzbar bleiben. Veraltete Daten kennzeichnen.
+- [x] Beim Update prüfen, ob Einstellungen erhalten bleiben. Bekannte Einschränkungen und Testergebnisse dokumentieren.
 
-## Danach · Browser weiterentwickeln
+**Ziel dieses Schritts** — Die Tests bestehen, die Kernabläufe funktionieren in Brave und es gibt keine bekannten offenen Fehler mit Datenverlust oder doppelten Aufgaben bzw. Sessions.
+
+## Jetzt · Browser weiterentwickeln
 
 - [ ] Anhand der täglichen Nutzung die größten Reibungspunkte bei Hauptaufgabe, Tagesplanung und Fokusmodus priorisieren und beheben.
 - [ ] Bei Änderungen am Design gemeinsame Farben, Schriftgrößen und Abstände in CSS-Variablen bündeln. Keine Desktop-Abhängigkeit einführen.
