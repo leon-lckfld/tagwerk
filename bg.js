@@ -30,7 +30,7 @@ async function paintBackground(s, allowFetch = true) {
   if (bgCache && bgCache.date === localDay() && bgCache.query === b.query && bgCache.keyTail === b.unsplashKey.slice(-6)) return;
   try {
     const q = encodeURIComponent(b.query || "landscape nature");
-    const res = await fetch(`https://api.unsplash.com/photos/random?orientation=landscape&query=${q}&client_id=${encodeURIComponent(b.unsplashKey)}`);
+    const res = await fetchT(`https://api.unsplash.com/photos/random?orientation=landscape&query=${q}&client_id=${encodeURIComponent(b.unsplashKey)}`);
     if (!res.ok) throw new Error(res.status);
     const p = await res.json();
     const img = {
@@ -48,4 +48,4 @@ async function paintBackground(s, allowFetch = true) {
   } catch (e) { console.warn("Unsplash fehlgeschlagen", e); }
 }
 
-onRender((s) => paintBackground(s));
+onRender((s) => paintBackground(s), { net: true });

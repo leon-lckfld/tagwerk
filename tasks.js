@@ -3,7 +3,7 @@ const TD = "https://api.todoist.com/api/v1";
 
 /* ---------- Netzwerk ---------- */
 async function tdFetch(path, token, opts = {}) {
-  const res = await fetch(TD + path, { ...opts, headers: { Authorization: `Bearer ${token}`, ...(opts.headers || {}) } });
+  const res = await fetchT(TD + path, { ...opts, headers: { Authorization: `Bearer ${token}`, ...(opts.headers || {}) } });
   if (!res.ok) throw new Error(`Todoist ${res.status}`);
   return res.status === 204 ? null : res.json();
 }
@@ -31,7 +31,8 @@ async function tdProjects(token, force = false) {
 }
 
 /* ---------- Anzeige ---------- */
-let tdExpanded = false;
+let tdExpanded = false, tdSeq = 0;
+let tdShown = null; // { ts, token } der angezeigten Liste
 const tdPoller = poller(5 * 60 * 1000, () => { if (S && S.modules.tasks) loadTasks(S); });
 let tdLast = []; // zuletzt angezeigte offene Aufgaben, auch für den Fokusmodus
 
@@ -90,7 +91,9 @@ function renderTasks(tasks, projectNames, s) {
 }
 
 async function loadTasks(s) {
+  const seq = ++tdSeq; // Antworten älterer Abrufe verwerfen
   const status = $("task-status");
+  if (tdShown && tdShown.token !== s.tasks.token) { tdShown = null; tdLast = []; $("task-list").innerHTML = ""; $("task-more").hidden = true; }
   if (!s.tasks.token) { status.textContent = "Todoist-Token in den Einstellungen eintragen."; $("task-list").innerHTML = ""; $("task-more").hidden = true; return; }
   try {
     let raw;
@@ -104,17 +107,20 @@ async function loadTasks(s) {
     const tasks = sortTasks(filterTasks(unique, s.tasks, localDay()), s.tasks.sort);
     let names = {};
     if (s.tasks.showProject) { try { (await tdProjects(s.tasks.token)).forEach((p) => { names[p.id] = p.name; }); } catch (e) { /* ohne Namen weiter */ } }
+    if (seq !== tdSeq) return;
+    tdShown = { ts: Date.now(), token: s.tasks.token };
     renderTasks(tasks, names, s);
   } catch (e) {
-    status.textContent = /40[13]/.test(e.message) ? "Todoist-Token ungültig." : "Todoist nicht erreichbar.";
+    if (seq !== tdSeq) return;
+    status.textContent = (/40[13]/.test(e.message) ? "Todoist-Token ungültig." : "Todoist nicht erreichbar.") + (tdShown ? ` ${standText(tdShown.ts)}.` : "");
   }
 }
 
 onRender(async (s) => {
   tdPoller.stop();
   if (!s.modules.tasks) return;
-  await loadTasks(s);
   tdPoller.start();
-});
+  await loadTasks(s);
+}, { net: true });
 $("task-more").addEventListener("click", () => { tdExpanded = !tdExpanded; loadTasks(S); });
 

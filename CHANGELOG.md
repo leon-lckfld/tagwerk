@@ -1,6 +1,12 @@
 # Änderungsprotokoll
 
 ## Unveröffentlicht
+- **Wichtig beim Update von 0.8 oder älter:** Vorher die Einstellungen exportieren. Seit 0.9.0 hat Tagwerk eine feste Erweiterungs-ID, der Browser übernimmt die alten Daten deshalb nicht
+- Behoben: Antwortete ein Dienst nicht, blieben auch Timer, Hauptaufgabe und alle folgenden Bereiche leer. Jetzt lädt jeder Bereich für sich, nach 15 Sekunden gilt ein Dienst als nicht erreichbar
+- Bei einem Ausfall zeigen Termine und Wetter den letzten Stand mit Uhrzeit, die Aufgabenliste im offenen Tab ebenso
+- Wetter aktualisiert sich auch in offenen Tabs. Ist das Netz zurück, lädt Tagwerk sofort neu
+- Behoben: Misslungenes Abhaken wurde im Fokusmodus nicht gemeldet
+- Behoben: Ein neuer Tab ohne Netz unterdrückte den Update-Hinweis für einen Tag
 - Behoben: Nach einem Browser-Neustart blieb eine laufende Fokus-Session bei 00:00 stehen und wurde nicht gezählt. Nach Standby zählt sie jetzt zu ihrer geplanten Endzeit, auch über Mitternacht
 - Behoben: Beenden genau beim Phasenwechsel startete den Timer wieder, ein zweites Start in einem anderen Tab setzte ihn zurück
 - Behoben: Die Hauptaufgabe wird in allen offenen Tabs sofort übernommen und am nächsten Tag auch in offenen Tabs neu abgefragt

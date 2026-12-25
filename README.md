@@ -244,7 +244,9 @@ Tagwerk fragt standardmäßig **einmal am Tag** bei GitHub nach einer neueren Ve
 2. Ersetze die Dateien in deinem bisherigen Ordner durch die neuen. Der Ordner muss derselbe bleiben.
 3. Öffne die Erweiterungsseite deines Browsers und klicke bei **Tagwerk** auf das Symbol zum **Neu laden**.
 
-Deine Einstellungen bleiben dabei erhalten und werden bei Bedarf automatisch auf das neue Format umgestellt. Zur Sicherheit kannst du vorher exportieren.
+Ab Version 0.9.0 bleiben deine Einstellungen dabei erhalten und werden bei Bedarf automatisch auf das neue Format umgestellt. Zur Sicherheit kannst du vorher exportieren.
+
+> **Von 0.8 oder älter:** Exportiere deine Einstellungen **vor** dem Update und importiere sie danach. Seit 0.9.0 hat Tagwerk eine feste Erweiterungs-ID. Der Browser behandelt es deshalb als neue Erweiterung und übernimmt nichts. Die Fokus-Statistik ist im Export nicht enthalten.
 
 **Bescheid bekommen:** Neben dem Hinweis in der Erweiterung kannst du dir auch Mails von GitHub schicken lassen. Klicke dazu auf der Projektseite oben auf **Watch**, dann auf **Custom** und setze das Häkchen bei **Releases**.
 
@@ -262,6 +264,7 @@ Deine Einstellungen bleiben dabei erhalten und werden bei Bedarf automatisch auf
 |---|---|
 | Neuer Tab ist ganz normal und nicht Tagwerk | Prüfe auf der Erweiterungsseite, ob Tagwerk eingeschaltet ist. In Brave kann in den Einstellungen unter "Neuer Tab" eine andere Seite ausgewählt sein |
 | "Todoist-Token ungültig" | Token neu kopieren und ohne Leerzeichen einfügen. Falls er in Todoist neu erzeugt wurde, den neuen verwenden |
+| Hinter einer Meldung steht "Stand 14:05" | Der Dienst ist gerade nicht erreichbar. Angezeigt wird, was Tagwerk um diese Zeit zuletzt geladen hat |
 | "Todoist nicht erreichbar" | Internetverbindung prüfen. Falls es weiter auftritt, hat Todoist eventuell seine Schnittstelle geändert |
 | Hinweis "Zugriff fehlt" beim Kalender | Im Reiter Kalender erneut auf Speichern klicken und die Zugriffsfrage des Browsers erlauben |
 | "Der Link liefert keinen Kalender" | Es ist nicht der iCal-Link. Bei Proton den Link zum Abonnieren in einer anderen App verwenden |
@@ -300,7 +303,7 @@ Im laufenden Betrieb liegt alles im lokalen Speicher der Erweiterung in deinem B
 - Wer Zugriff auf dein Browser-Profil hat, etwa durch Schadsoftware auf deinem Computer, kann sie auslesen.
 - Eine Festplattenverschlüsselung und ein gesperrter Computer schützen dich dagegen.
 - Nutze die Erweiterung nicht auf fremden oder geteilten Computern.
-- Im Zwischenspeicher liegt außerdem für bis zu zehn Minuten der Inhalt deines Kalenders.
+- Im Zwischenspeicher liegt außerdem der zuletzt geladene Inhalt deiner Kalender, damit du bei einem Ausfall den letzten Stand siehst.
 
 ### Wofür braucht die Erweiterung welche Berechtigungen?
 

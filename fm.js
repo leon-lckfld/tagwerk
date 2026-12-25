@@ -56,6 +56,7 @@ function fmRenderTask() {
     row.append(chk, el("div", "main-text", mainCur.content));
     box.append(row);
     if (S.focus.lockTask) box.append(el("div", "muted", "Haken setzen, dann wählst du die nächste."));
+    if (mainMsg) box.append(el("div", "status", mainMsg));
     return;
   }
   box.append(el("div", "fm-h", mainCur && mainCur.done ? "Geschafft. Was kommt als Nächstes?" : "Woran arbeitest du in dieser Session?"));
@@ -73,6 +74,7 @@ function fmRenderTask() {
   const i = document.createElement("input"); i.type = "text"; i.maxLength = 200; i.autocomplete = "off"; i.placeholder = "Oder etwas Neues eintippen";
   const b = el("button", "primary icon-only"); b.type = "submit"; setIcon(b, "check", "Als Aufgabe setzen");
   f.append(i, b);
+  if (mainMsg) box.append(el("div", "status", mainMsg));
   f.addEventListener("submit", (e) => { e.preventDefault(); createMain(i.value); });
   box.append(f);
 }
@@ -101,7 +103,7 @@ function fmTick() {
   $("fm-breath").hidden = S.focus.breathing === "off";
   const min = Math.floor(Date.now() / 60000);
   if (min !== fmEvMin) { fmEvMin = min; fmRenderEvent(); }
-  const sig = JSON.stringify([st.i, mainCur, mainLocked(), tdLast.map((t) => t.id), fmDay]);
+  const sig = JSON.stringify([st.i, mainCur, mainMsg, mainLocked(), tdLast.map((t) => t.id), fmDay]);
   if (sig !== fmSig && !document.querySelector("#fm-task input:focus")) {
     fmSig = sig; fmRenderTask(); fmRenderDay();
   }
