@@ -5,6 +5,13 @@ async function loadMain() {
   const { mainTask } = await store.get("mainTask");
   mainCur = mainTask && mainTask.day === localDay() ? mainTask : null;
 }
+/* Meldung unter der Hauptaufgabe, auch im Fokusmodus sichtbar */
+let mainMsg = "";
+function setMainMsg(text) {
+  mainMsg = text;
+  $("main-status").textContent = text;
+  if (typeof fmRefresh === "function") fmRefresh();
+}
 function showMain() { renderMain(); markStars(); if (typeof fmRefresh === "function") fmRefresh(); }
 async function saveMain(m) { mainCur = m; await store.set({ mainTask: m }); showMain(); }
 
@@ -24,8 +31,9 @@ async function closeMain() {
   if (!m || m.done) { showMain(); return true; }
   if (m.id && S.tasks.token) {
     try { await tdFetch(`/tasks/${m.id}/close`, S.tasks.token, { method: "POST" }); }
-    catch (e) { $("main-status").textContent = "Konnte die Aufgabe in Todoist nicht abhaken."; return false; }
+    catch (e) { setMainMsg("Konnte die Aufgabe in Todoist nicht abhaken."); return false; }
   }
+  setMainMsg("");
   logDone(m.content);
   if (typeof tdLast !== "undefined") tdLast = tdLast.filter((x) => String(x.id) !== m.id);
   // Wurde sie währenddessen in einem anderen Tab gewechselt, bleibt die neue stehen
@@ -47,8 +55,7 @@ function setMainFromTask(t) { return saveMain({ day: localDay(), id: String(t.id
 async function createMain(text) {
   const content = text.trim();
   if (!content || mainLocked()) return;
-  const status = $("main-status");
-  status.textContent = "";
+  setMainMsg("");
   let id = null;
   if (S.tasks.token) {
     try {
@@ -57,7 +64,7 @@ async function createMain(text) {
         body: JSON.stringify({ content, due_string: "today", priority: 4 }),
       });
       id = r && r.id ? String(r.id) : null;
-    } catch (e) { status.textContent = "In Todoist konnte die Aufgabe nicht angelegt werden. Sie bleibt nur hier gespeichert."; }
+    } catch (e) { setMainMsg("In Todoist konnte die Aufgabe nicht angelegt werden. Sie bleibt nur hier gespeichert."); }
   }
   await saveMain({ day: localDay(), id, content, done: false });
   if (id && typeof loadTasks === "function") loadTasks(S);

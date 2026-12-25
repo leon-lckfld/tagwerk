@@ -32,10 +32,32 @@ function safeHttpUrl(u) {
 /* Uhrzeit als "14:05" */
 const hhmm = (t) => new Date(t).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
 
+/* "Stand 14:05", an anderen Tagen mit Datum. Kennzeichnet Angaben, die gerade nicht aktualisiert werden konnten */
+function standText(ts, now = Date.now()) {
+  const d = new Date(ts);
+  const day = localDay(d) === localDay(new Date(now)) ? "" : d.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" }) + ", ";
+  return `Stand ${day}${hhmm(ts)}`;
+}
+
+/* fetch mit Zeitlimit, damit ein hängender Dienst als Ausfall erkannt wird. Schreiben bekommt mehr Zeit. */
+function fetchT(url, opts = {}) {
+  const ms = opts.method && opts.method !== "GET" ? 30000 : 15000;
+  return fetch(url, { ...opts, signal: AbortSignal.timeout(ms) });
+}
+
+/* Zwischenspeicher ändern. Nacheinander (auch über Tabs hinweg), sonst überschreiben sich parallele Abrufe. */
+function changeCache(key, mutate) {
+  return navigator.locks.request("tagwerk-cache", async () => {
+    const cur = (await store.get(key))[key] || {};
+    mutate(cur);
+    await store.set({ [key]: cur });
+  });
+}
+
 /* ---------- Zentrale Ereignisse ----------
    Statt dass jedes Modul eigene Listener und Timer anlegt, melden sich die Module hier an.
    onStorage(["pomo"], fn)  Änderungen im lokalen Speicher (fn bekommt die Änderungen)
-   onVisible(fn)            der Tab wird wieder sichtbar
+   onVisible(fn)            der Tab wird wieder sichtbar oder das Netz ist zurück
    onTick(fn)               alle 500 ms (Timer-Anzeigen)
    poller(ms, fn)           regelmäßig neu laden, nur bei sichtbarem Tab und zusätzlich beim Zurückkehren */
 const hub = { storage: [], visible: [], tick: [] };
@@ -48,6 +70,9 @@ chrome.storage.onChanged.addListener((ch, area) => {
   for (const h of hub.storage) if (h.keys.some((k) => k in ch)) hubRun(h.fn, ch);
 });
 document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") for (const fn of hub.visible) hubRun(fn);
+});
+window.addEventListener("online", () => {
   if (document.visibilityState === "visible") for (const fn of hub.visible) hubRun(fn);
 });
 setInterval(() => { for (const fn of hub.tick) hubRun(fn); }, 500);
@@ -76,7 +101,8 @@ async function logDone(title) {
 /* ---------- Aktuelle Einstellungen und Rendern ---------- */
 let S = null;
 const renderers = [];
-function onRender(fn) { renderers.push(fn); }
+/* net: true für alles, was auf einen Dienst wartet. Der Rest der Seite wartet darauf nicht. */
+function onRender(fn, { net = false } = {}) { renderers.push({ fn, net }); }
 
 /* Elemente sind ein- oder ausgeschaltet (Einstellungen, Allgemein). Ausgeschaltete verschwinden ganz. */
 function applyModules() {
@@ -89,8 +115,9 @@ async function renderAll() {
   S = await loadSettings();
   applyModules();
   if (typeof applyTheme === "function") applyTheme(S.appearance, S.background);
-  for (const r of renderers) {
-    try { await r(S); } catch (e) { console.error("Render-Fehler", e); }
+  for (const { fn, net } of renderers) {
+    if (net) { hubRun(fn, S); continue; }
+    try { await fn(S); } catch (e) { console.error("Render-Fehler", e); }
   }
 }
 

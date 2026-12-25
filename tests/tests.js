@@ -39,6 +39,25 @@ test("0.8 ohne Symbolleiste: Auswahl bleibt wie sie war", () => {
   const s = sanitizeSettings(migrateSettings({ v: 1, modules: { tasks: true, events: false } }).obj);
   eq([s.modules.tasks, s.modules.events, s.modules.weather], [true, false, true]);
 });
+test("Update von 0.9: alle Angaben bleiben erhalten", () => {
+  const old = {
+    v: 1, meta: { updatedAt: 123 }, general: { name: "Test", updateCheck: false },
+    modules: { clock: true, main: true, tasks: true, events: true, weather: true, focus: true, countdown: false },
+    clock: { tz: "Europe/Lisbon", hour24: false, seconds: true, date: false, world: [{ tz: "Asia/Tokyo", label: "Tokio" }] },
+    background: { mode: "color", color: "#010203", unsplashKey: "u", query: "berge" },
+    tasks: { token: "tok", scopes: ["today", "week"], allOpen: true, priorities: [4, 2], projects: ["11"], showProject: false, max: 9, sort: "date", quickAdd: false },
+    calendar: { sources: [{ name: "K", url: "https://a.test/x.ics" }], hideAllDay: true, view: "full" },
+    weather: { places: [{ query: "Prag", name: "Prag", lat: 50.1, lon: 14.4 }], sun: false },
+    countdown: { items: [{ label: "Ziel", date: "2027-05-01" }] },
+    shortcuts: { focusToggle: "G", settings: ",", quickAdd: "T", mainTask: "H", stats: "" },
+    focus: { mode: "total", sessions: 7, totalMin: 200, focusMin: 42, breakMin: 8, longBreakMin: 21, longEvery: 3, autoNext: false, notify: false, volume: 33,
+      soundSession: "ping", soundBreak: "none", soundDone: "soft", freedomUrl: "https://example.test/", focusMode: false, breathing: "suggest", lockTask: false },
+    appearance: { theme: "ocean", font: "serif", custom: { bg1: "#010203", bg2: "#040506", fg: "#070809", accent: "#0a0b0c", tone: "light" } },
+  };
+  const s = sanitizeSettings(migrateSettings(clone(old)).obj);
+  for (const k of Object.keys(old)) if (k !== "v" && k !== "background") eq(s[k], old[k], k);
+  eq([s.background.mode, s.background.color, s.background.unsplashKey, s.background.query], ["color", "#010203", "u", "berge"]);
+});
 test("unsinnige Werte werden begrenzt oder ersetzt", () => {
   const s = sanitizeSettings({ focus: { focusMin: 9999, breakMin: -3, sessions: "abc" }, appearance: { theme: "gibtsnicht", font: 7 }, tasks: { max: "x", priorities: [9, 4, 4, "2"] } });
   eq(s.focus.focusMin, 180); eq(s.focus.breakMin, 1); eq(s.focus.sessions, DEFAULT_SETTINGS.focus.sessions);
@@ -219,6 +238,21 @@ test("helle Hintergrundfarbe stellt die Schrift auf dunkel", () => {
   applyTheme({ theme: "minimal", font: "theme", custom: DEFAULT_SETTINGS.appearance.custom }, { mode: "color", color: "#111827" });
   eq(document.documentElement.dataset.tone, "dark");
   eq(getComputedStyle(document.documentElement).getPropertyValue("--accent").trim(), "#ffffff", "Akzent muss auf dunklem Grund hell werden");
+});
+
+/* ---------- Ausfälle ---------- */
+group("Ausfälle");
+test("Stand nennt an anderen Tagen das Datum", () => {
+  const now = new Date(2026, 5, 10, 18, 0).getTime();
+  eq(standText(new Date(2026, 5, 10, 14, 5).getTime(), now), "Stand 14:05");
+  ok(/^Stand 09\.06\.?, 14:05$/.test(standText(new Date(2026, 5, 9, 14, 5).getTime(), now)));
+});
+test("parallele Abrufe überschreiben sich im Zwischenspeicher nicht", async () => {
+  await store.remove("testCache");
+  await Promise.all(["a", "b", "c"].map((k) => changeCache("testCache", (c) => { c[k] = 1; })));
+  const { testCache } = await store.get("testCache");
+  await store.remove("testCache");
+  eq(testCache, { a: 1, b: 1, c: 1 });
 });
 
 /* ---------- Updates ---------- */
