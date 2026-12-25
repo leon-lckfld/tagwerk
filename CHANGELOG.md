@@ -1,6 +1,6 @@
 # Änderungsprotokoll
 
-## Unveröffentlicht
+## 0.10.0
 - **Wichtig beim Update von 0.8 oder älter:** Vorher die Einstellungen exportieren. Seit 0.9.0 hat Tagwerk eine feste Erweiterungs-ID, der Browser übernimmt die alten Daten deshalb nicht
 - Behoben: Antwortete ein Dienst nicht, blieben auch Timer, Hauptaufgabe und alle folgenden Bereiche leer. Jetzt lädt jeder Bereich für sich, nach 15 Sekunden gilt ein Dienst als nicht erreichbar
 - Bei einem Ausfall zeigen Termine und Wetter den letzten Stand mit Uhrzeit, die Aufgabenliste im offenen Tab ebenso
