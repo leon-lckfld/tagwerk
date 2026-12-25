@@ -5,21 +5,31 @@ async function loadMain() {
   const { mainTask } = await store.get("mainTask");
   mainCur = mainTask && mainTask.day === localDay() ? mainTask : null;
 }
-async function saveMain(m) { mainCur = m; await store.set({ mainTask: m }); renderMain(); markStars(); if (typeof fmRefresh === "function") fmRefresh(); }
+function showMain() { renderMain(); markStars(); if (typeof fmRefresh === "function") fmRefresh(); }
+async function saveMain(m) { mainCur = m; await store.set({ mainTask: m }); showMain(); }
 
 /* Während einer laufenden Session ist die Aufgabe festgehalten, bis sie abgehakt ist */
 function mainLocked() {
   return !!(S && S.focus.lockTask && mainCur && !mainCur.done && typeof pomo !== "undefined" && pomo && pomo.steps);
 }
+let mainBusy = false;
 async function completeMain() {
-  if (!mainCur || mainCur.done) return true;
-  if (mainCur.id && S.tasks.token) {
-    try { await tdFetch(`/tasks/${mainCur.id}/close`, S.tasks.token, { method: "POST" }); }
+  if (mainBusy) return false;
+  mainBusy = true;
+  try { return await closeMain(); } finally { mainBusy = false; }
+}
+async function closeMain() {
+  await loadMain(); // Ein anderer Tab kann sie schon abgehakt oder gewechselt haben
+  const m = mainCur;
+  if (!m || m.done) { showMain(); return true; }
+  if (m.id && S.tasks.token) {
+    try { await tdFetch(`/tasks/${m.id}/close`, S.tasks.token, { method: "POST" }); }
     catch (e) { $("main-status").textContent = "Konnte die Aufgabe in Todoist nicht abhaken."; return false; }
   }
-  logDone(mainCur.content);
-  if (typeof tdLast !== "undefined") tdLast = tdLast.filter((x) => String(x.id) !== mainCur.id);
-  await saveMain({ ...mainCur, done: true });
+  logDone(m.content);
+  if (typeof tdLast !== "undefined") tdLast = tdLast.filter((x) => String(x.id) !== m.id);
+  // Wurde sie währenddessen in einem anderen Tab gewechselt, bleibt die neue stehen
+  if (mainCur && mainCur.id === m.id && mainCur.content === m.content) await saveMain({ ...m, done: true });
   if (typeof loadTasks === "function") loadTasks(S);
   return true;
 }
@@ -79,3 +89,17 @@ function renderMain() {
 }
 
 onRender(async () => { await loadMain(); renderMain(); markStars(); });
+/* In einem anderen Tab geändert: übernehmen. Eigene Änderungen sind schon angezeigt. */
+onStorage(["mainTask"], async () => {
+  const before = JSON.stringify(mainCur);
+  await loadMain();
+  if (JSON.stringify(mainCur) !== before) showMain();
+});
+/* Tageswechsel bei offenem Tab, auch nach Standby über Nacht */
+let mainDay = localDay();
+onTick(async () => {
+  if (localDay() === mainDay) return;
+  mainDay = localDay();
+  await loadMain(); showMain();
+  if (typeof fmLoadDay === "function") fmLoadDay();
+});

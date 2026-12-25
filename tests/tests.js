@@ -133,6 +133,31 @@ test("lange Pause nach jeder zweiten Session", () => {
 });
 test("Minuten lesbar", () => { eq([fmtMinutes(59), fmtMinutes(60), fmtMinutes(125)], ["59 min", "1 h", "2 h 5 min"]); });
 
+group("Fokus-Ablauf");
+const PLAN3 = [{ type: "focus", min: 25 }, { type: "short", min: 5 }, { type: "focus", min: 25 }];
+const running = (i, endsAt) => ({ steps: PLAN3, i, running: true, fresh: false, left: null, endsAt });
+test("fällig ist nur eine laufende Phase ab ihrer Endzeit", () => {
+  ok(!pomoDue(running(0, 1000), 999)); ok(pomoDue(running(0, 1000), 1000)); ok(pomoDue(running(0, 1000), 9e9));
+  ok(!pomoDue({ ...running(0, null), running: false, left: 0 }, 9e9)); ok(!pomoDue({ steps: null, running: false }, 1)); ok(!pomoDue(null, 1));
+});
+test("nach Standby zählt die Session zum geplanten Ende, die Pause beginnt beim Aufwachen", () => {
+  const end = 1000, wake = end + 3 * 3600 * 1000;
+  const r = pomoStep(running(0, end), wake, true, true);
+  eq(r.counted, { at: end, min: 25 }); eq([r.state.i, r.state.endsAt], [1, wake + 5 * 60000]);
+  ok(!pomoDue(r.state, wake), "nächste Phase darf nicht sofort fällig sein");
+});
+test("ohne automatischen Übergang wartet die nächste Phase", () => {
+  const { state } = pomoStep(running(0, 1000), 2000, true, false);
+  eq([state.running, state.fresh, state.endsAt, state.left], [false, true, null, 5 * 60000]);
+});
+test("Pausen und übersprungene Sessions zählen nicht", () => {
+  eq(pomoStep(running(1, 1000), 1000, true, true).counted, null); eq(pomoStep(running(0, 1000), 500, false, true).counted, null);
+});
+test("nach der letzten Session ist der Plan beendet", () => {
+  const { state, counted } = pomoStep(running(2, 1000), 5000, true, true);
+  eq([state.steps, state.running, state.lastDone], [null, false, { at: 1000, sessions: 2, minutes: 55 }]); eq(counted.at, 1000);
+});
+
 /* ---------- Kalender (iCal) ---------- */
 group("Kalender");
 const REF = new Date(2026, 10, 25, 9, 0); // Mittwoch, 25.11.2026

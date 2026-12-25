@@ -1,7 +1,15 @@
 /* Fokus-Widget (linke Spalte): Planer (Ruhezustand) und laufender Timer (hervorgehoben) */
 let pomo = null;
 
-const pomoSend = (action) => chrome.runtime.sendMessage({ type: "pomo", action });
+const pomoSend = (action) => chrome.runtime.sendMessage({ type: "pomo", action, i: pomo && pomo.steps ? pomo.i : undefined });
+
+/* Nach Standby oder Neustart kann der Alarm fehlen oder zu spät kommen. Dann stößt der Tab den Phasenwechsel an. */
+let pomoNudged = 0;
+function pomoNudge() {
+  if (!pomoDue(pomo, Date.now()) || Date.now() - pomoNudged < 5000) return;
+  pomoNudged = Date.now();
+  pomoSend("check").catch(() => {});
+}
 const mmss = (ms) => {
   const t = Math.max(0, Math.ceil(ms / 1000));
   return `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
@@ -90,4 +98,4 @@ onStorage(["pomo"], (ch) => {
   updateRunning();
   if (!pomo || !pomo.steps) renderPlanner();
 });
-onTick(() => { if (pomo && pomo.steps) updateRunning(); });
+onTick(() => { if (pomo && pomo.steps) { updateRunning(); pomoNudge(); } });
