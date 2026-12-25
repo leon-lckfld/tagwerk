@@ -58,4 +58,27 @@ function describePlan(p) {
   return `${t}, gesamt ${fmtMinutes(p.totalMin)}`;
 }
 
-if (typeof module !== "undefined") module.exports = { buildPlan, describePlan, fmtMinutes };
+/* ---------- Ablauf einer laufenden Sitzung ----------
+   Reine Logik ohne Speicherzugriff, damit tests/ sie prüfen kann. Zustand: { steps, i, running, fresh, endsAt, left } */
+
+/* Ist die laufende Phase bis zu ihrer geplanten Endzeit gelaufen? Pausierte Phasen sind nie fällig. */
+function pomoDue(st, now) { return !!(st && st.steps && st.running && st.endsAt && st.endsAt <= now); }
+
+function pomoPhase(steps, i, run, now) {
+  const ms = steps[i].min * 60000;
+  return { steps, i, running: run, fresh: !run, endsAt: run ? now + ms : null, left: run ? null : ms };
+}
+
+/* Nächster Zustand nach Ablauf (finished) oder Überspringen. counted ist nur bei einer abgelaufenen
+   Fokus-Phase gesetzt und gehört zum geplanten Ende, auch wenn der Computer da im Standby war. */
+function pomoStep(st, now, finished, autoNext) {
+  const cur = st.steps[st.i], next = st.steps[st.i + 1];
+  const at = finished ? st.endsAt : now;
+  const focus = st.steps.filter((x) => x.type === "focus").length;
+  const counted = finished && cur.type === "focus" ? { at, min: cur.min } : null;
+  if (next) return { state: pomoPhase(st.steps, st.i + 1, finished ? autoNext : true, now), counted };
+  const minutes = st.steps.reduce((a, x) => a + x.min, 0);
+  return { state: { steps: null, running: false, lastDone: { at, sessions: focus, minutes } }, counted };
+}
+
+if (typeof module !== "undefined") module.exports = { buildPlan, describePlan, fmtMinutes, pomoDue, pomoPhase, pomoStep };

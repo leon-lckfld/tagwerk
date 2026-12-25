@@ -1,6 +1,9 @@
 # Änderungsprotokoll
 
 ## Unveröffentlicht
+- Behoben: Nach einem Browser-Neustart blieb eine laufende Fokus-Session bei 00:00 stehen und wurde nicht gezählt. Nach Standby zählt sie jetzt zu ihrer geplanten Endzeit, auch über Mitternacht
+- Behoben: Beenden genau beim Phasenwechsel startete den Timer wieder, ein zweites Start in einem anderen Tab setzte ihn zurück
+- Behoben: Die Hauptaufgabe wird in allen offenen Tabs sofort übernommen und am nächsten Tag auch in offenen Tabs neu abgefragt
 - Spotify ist komplett entfernt: Karte, Leiste im Fokusmodus, Reiter Musik, Fokus-Playlist und die Rechte `identity`, `api.spotify.com` und `accounts.spotify.com`
 - Notizen sind komplett entfernt: Notiz-Kasten, Markdown-Vorschau, Joplin, Obsidian, Reiter Notizen, Tastenkürzel N und der Zugriff auf `127.0.0.1` und `localhost`
 - Gespeicherte Spotify-Anmeldung und Notiz-Entwurf werden beim Update gelöscht
