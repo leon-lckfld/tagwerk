@@ -4,3 +4,6 @@ Thumbs.db
 node_modules/
 .env
 *.local
+
+# Interne Notizen zum Store-Eintrag
+store/eintrag.md

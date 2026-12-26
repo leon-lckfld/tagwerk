@@ -1,4 +1,4 @@
-/* Fokus-Widget (linke Spalte): Planer (Ruhezustand) und laufender Timer (hervorgehoben) */
+/* Fokus-Timer (aufklappbar unten rechts): Planung vor dem Start und laufender Timer */
 let pomo = null;
 
 const pomoSend = (action) => chrome.runtime.sendMessage({ type: "pomo", action, i: pomo && pomo.steps ? pomo.i : undefined });
@@ -17,69 +17,66 @@ const mmss = (ms) => {
 
 function stepLeftMs(st) { return st.running ? Math.max(0, st.endsAt - Date.now()) : (st.left || 0); }
 
+/* Anzeigetexte einer laufenden Sitzung, auch für den Fokusmodus */
+function pomoView(st) {
+  const step = st.steps[st.i], focus = (list) => list.filter((x) => x.type === "focus").length;
+  return {
+    step, left: stepLeftMs(st), isBreak: step.type !== "focus",
+    nSess: focus(st.steps), curSess: focus(st.steps.slice(0, st.i + 1)),
+    pause: step.type === "long" ? "Lange Pause" : "Pause",
+    ppIcon: st.running ? "pause" : "play", ppTitle: st.running ? "Pause" : st.fresh ? "Start" : "Weiter",
+  };
+}
+
 function renderPlanner() {
   const f = S.focus;
   const box = $("focus-idle");
-  box.innerHTML = "";
-  const mode = el("div", "seg");
-  for (const [v, t] of [["sessions", "Sessions"], ["total", "Gesamtzeit"]]) {
-    const b = el("button", f.mode === v ? "on" : "", t);
-    b.addEventListener("click", () => updateSettings((s) => { s.focus.mode = v; }).then(renderAll));
-    mode.append(b);
-  }
-  const num = (label, key, min, max, unit) => {
-    const w = el("label", "num");
+  const num = (label, key, min, max) => {
+    const w = el("label", "num", label);
     const i = document.createElement("input");
     i.type = "number"; i.min = min; i.max = max; i.value = f[key];
     i.addEventListener("change", async () => {
       const v = Math.min(max, Math.max(min, Math.round(Number(i.value) || min)));
+      i.value = v;
       await updateSettings((s) => { s.focus[key] = v; });
-      renderPlanner();
+      renderEnd(); renderDayline();
     });
-    w.append(el("span", "", label), i, el("span", "unit", unit));
+    w.append(i);
     return w;
   };
   const fields = el("div", "fields");
-  if (f.mode === "sessions") fields.append(num("Sessions", "sessions", 1, 20, ""));
-  else fields.append(num("Gesamt", "totalMin", 10, 720, "min"));
-  fields.append(num("Fokus", "focusMin", 5, 120, "min"), num("Pause", "breakMin", 1, 60, "min"));
-  const plan = buildPlan(f);
-  const preview = el("div", "preview", describePlan(plan));
-  const go = el("button", "primary f-go"); setIcon(go, "play", "Fokus starten"); go.append(el("span", "", "Start"));
+  fields.append(f.mode === "sessions" ? num("Sessions", "sessions", 1, 20) : num("Minuten", "totalMin", 10, 720),
+    num("Fokus", "focusMin", 5, 120), num("Pause", "breakMin", 1, 60));
+  const go = el("button", "primary f-go", "Starten"); go.type = "button";
   go.addEventListener("click", () => pomoSend("start"));
-  box.append(mode, fields, preview);
-  if (pomo && pomo.lastDone) {
-    const d = pomo.lastDone;
-    if (Date.now() - d.at < 6 * 3600 * 1000) box.append(el("div", "lastdone", `Zuletzt geschafft: ${d.sessions} Sessions, ${fmtMinutes(d.minutes)}`));
-  }
-  box.append(go);
-  const free = $("freedom");
-  free.hidden = !f.freedomUrl || !safeHttpUrl(f.freedomUrl);
-  if (!free.hidden) { free.href = safeHttpUrl(f.freedomUrl); }
+  box.replaceChildren(fields, go);
+  renderEnd();
+  const free = $("freedom"), url = safeHttpUrl(f.freedomUrl);
+  free.hidden = !url;
+  if (url) free.href = url;
+}
+
+/* Voraussichtliches Ende, vor dem Start und während der Sitzung */
+function renderEnd() {
+  if (!S) return;
+  const steps = pomo && pomo.steps ? pomo.steps.slice(pomo.i + 1) : buildPlan(S.focus).steps;
+  const ms = steps.reduce((a, x) => a + x.min * 60000, 0) + (pomo && pomo.steps ? stepLeftMs(pomo) : 0);
+  $("focus-end").textContent = `Fertig um ${hhmm(Date.now() + ms)}`;
 }
 
 function updateRunning() {
-  const w = $("focus");
-  const st = pomo;
-  const active = !!(st && st.steps);
-  w.classList.toggle("active", active);
-  w.classList.toggle("is-break", active && st.steps[st.i].type !== "focus");
-  w.classList.toggle("paused", active && !st.running);
+  const active = !!(pomo && pomo.steps);
   $("focus-idle").hidden = active;
   $("focus-run").hidden = !active;
-  if (!active) { document.title = "Tagwerk"; $("focus-mini").textContent = ""; return; }
-  const step = st.steps[st.i];
-  const left = stepLeftMs(st);
-  const nSess = st.steps.filter((x) => x.type === "focus").length;
-  const curSess = st.steps.slice(0, st.i + 1).filter((x) => x.type === "focus").length;
-  const rest = st.steps.slice(st.i + 1).reduce((a, x) => a + x.min, 0) * 60000 + left;
-  const label = step.type === "focus" ? `Fokus ${curSess} von ${nSess}` : step.type === "long" ? "Lange Pause" : "Kurze Pause";
-  $("focus-label").textContent = label;
-  $("focus-time").textContent = mmss(left);
-  $("focus-total").textContent = `Noch ${fmtMinutes(Math.ceil(rest / 60000))} insgesamt`;
-  $("focus-mini").textContent = mmss(left);
-  setIcon($("focus-pp"), st.running ? "pause" : "play", st.running ? "Pause" : (st.fresh ? "Start" : "Weiter"));
-  document.title = `${mmss(left)} ${step.type === "focus" ? "Fokus" : "Pause"} · Tagwerk`;
+  $("dock-focus").classList.toggle("active", active);
+  $("focus").classList.toggle("is-break", active && pomoView(pomo).isBreak);
+  if (!active) { document.title = "Tagwerk"; $("focus-mini").textContent = "Fokus"; return; }
+  const v = pomoView(pomo), time = mmss(v.left);
+  $("focus-label").textContent = v.isBreak ? v.pause : `Session ${v.curSess} von ${v.nSess}`;
+  $("focus-time").textContent = time;
+  $("focus-mini").textContent = v.isBreak ? `Pause ${time}` : time;
+  setIcon($("focus-pp"), v.ppIcon, v.ppTitle);
+  document.title = `${time} ${v.isBreak ? "Pause" : "Fokus"} · Tagwerk`;
 }
 
 onRender(async () => {
@@ -87,7 +84,7 @@ onRender(async () => {
   pomo = p || null;
   renderPlanner();
   updateRunning();
-});
+}, { on: ["focus"] });
 
 $("focus-pp").addEventListener("click", () => pomoSend(pomo && pomo.running ? "pause" : "resume"));
 $("focus-skip").addEventListener("click", () => pomoSend("skip"));
@@ -98,4 +95,7 @@ onStorage(["pomo"], (ch) => {
   updateRunning();
   if (!pomo || !pomo.steps) renderPlanner();
 });
-onTick(() => { if (pomo && pomo.steps) { updateRunning(); pomoNudge(); } });
+onTick(() => {
+  if (openPanel === "focus") renderEnd();
+  if (pomo && pomo.steps) { updateRunning(); pomoNudge(); }
+});

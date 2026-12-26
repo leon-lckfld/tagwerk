@@ -19,7 +19,24 @@ async function geocode(q) {
 }
 function icalUrl(u) {
   u = String(u || "").trim().replace(/^webcals?:\/\//i, "https://");
-  try { const x = new URL(u); return x.protocol === "https:" || x.protocol === "http:" ? x.href : ""; } catch (e) { return ""; }
+  try { const x = new URL(u); return x.protocol === "https:" ? x.href : ""; } catch (e) { return ""; }
+}
+
+/* Vor allem anderen: was mit den Daten passiert. Erst nach dem Klick speichert oder lädt Tagwerk etwas.
+   Wer Tagwerk schon eingerichtet hat, sieht nur diesen Schritt und landet danach wieder auf der Startseite. */
+const CONSENT = -1;
+const PRIVACY_URL = "https://github.com/leon-lckfld/tagwerk/blob/main/DATENSCHUTZ.md";
+function buildConsent(b) {
+  b.append(el("h1", "", "Deine Daten"));
+  b.append(el("p", "", "Tagwerk speichert in diesem Browser, verschlüsselt: deinen Namen, Einstellungen, Zugänge, erledigte Aufgaben, Fokuszeiten und die zuletzt geladenen Termine. Das alles dient nur deiner Startseite."));
+  b.append(el("p", "", "Richtest du einen Dienst ein, tauscht Tagwerk Daten direkt mit ihm aus:"));
+  const ul = el("ul", "ob-list");
+  for (const [k, t] of [["Todoist", "dein Token und deine Aufgaben"], ["Dein Kalenderanbieter", "dein Kalenderlink, geladen wird der ganze Kalender"], ["Open-Meteo", "die Orte für das Wetter"], ["Unsplash", "dein Schlüssel und der Suchbegriff für das Tagesbild"]]) {
+    const li = el("li"); li.append(el("b", "", k), `: ${t}`); ul.append(li);
+  }
+  b.append(ul, el("p", "", "Der Entwickler bekommt davon nichts."));
+  if (PRIVACY_URL) { const a = el("a", "", "Datenschutzerklärung"); a.href = PRIVACY_URL; a.target = "_blank"; a.rel = "noopener"; b.append(a); }
+  b.append(el("p", "hint-text", "Wenn du das nicht möchtest, schließe diese Seite und entferne Tagwerk auf der Erweiterungsseite deines Browsers."));
 }
 
 const STEPS = [
@@ -27,7 +44,7 @@ const STEPS = [
     title: "Willkommen bei Tagwerk",
     build(b) {
       const logo = el("img", "ob-logo"); logo.alt = "Tagwerk";
-      logo.src = document.documentElement.dataset.tone === "light" ? "logo-hell.svg" : "logo-dunkel.svg";
+      logo.src = "logo-dunkel.svg";
       b.append(logo, el("h1", "", "Willkommen bei Tagwerk"));
       b.append(el("p", "", "Dein neuer Tab mit Aufgaben, Terminen, Fokus-Timer und mehr. Die Einrichtung dauert etwa zwei Minuten, und du kannst alles später in den Einstellungen ändern."));
       const c = el("div", "ob-choices");
@@ -45,29 +62,31 @@ const STEPS = [
     title: "Name",
     build(b) {
       b.append(el("h2", "", "Wie heißt du?"));
-      b.append(el("p", "", "Der Name erscheint in der Begrüßung unter der Uhr. Die Uhr zeigt die Zeitzone deines Computers. Eine andere Zeitzone und bis zu drei Weltuhren stellst du später im Reiter Uhr ein."));
+      b.append(el("p", "", "So begrüßt dich Tagwerk, solange noch keine Aufgabe des Tages feststeht."));
       const n = inp("text", D.general.name, "z. B. Leon"); n.addEventListener("input", () => { D.general.name = n.value.trim(); });
       b.append(field("Dein Name", n));
     },
   },
-  { // 2 Stil
-    title: "Stil",
+  { // 2 Farbe
+    title: "Farbe",
     build(b) {
-      b.append(el("h2", "", "Wähle deinen Stil"));
-      b.append(el("p", "", "Farben, Schrift und die Auswahl der Elemente. Du kannst alles später in den Einstellungen unter Design ändern."));
-      for (const [id, p] of Object.entries(PERSONAS)) {
-        const c = el("button", "ob-choice"); c.type = "button"; c.style.cssText = "display:block;width:100%;margin-bottom:8px";
-        c.append(el("b", "", p.name), el("span", "", p.desc));
-        c.addEventListener("click", () => { applyPersona(D, id); applyTheme(D.appearance, D.background); say(`${p.name} gewählt.`); });
-        b.append(c);
+      b.append(el("h2", "", "Wähle deine Farbe"));
+      b.append(el("p", "", "Sie markiert die aktuelle Uhrzeit, den Fokus-Timer und wichtige Knöpfe."));
+      const box = el("div", "accents");
+      for (const [id, [hex, name]] of Object.entries(ACCENTS)) {
+        const l = el("label", "accent"), i = inp("radio"), sw = el("i"); l.title = name; i.name = "accent"; i.className = "sr"; i.checked = D.appearance.accent === id; i.setAttribute("aria-label", name);
+        sw.style.background = hex; l.append(i, sw);
+        i.addEventListener("change", () => { D.appearance.accent = id; applyTheme(D.appearance); });
+        box.append(l);
       }
+      b.append(box);
     },
   },
   { // 3 Aufgaben
     title: "Aufgaben",
     build(b) {
       b.append(el("h2", "", "Todoist-Aufgaben"));
-      b.append(el("p", "", "Tagwerk zeigt deine Aufgaben, du hakst sie mit einem Klick ab und kannst neue schnell eintippen. Dazu gibt es die Hauptaufgabe des Tages: Du schreibst sie selbst (sie wird in Todoist für heute mit Priorität 1 angelegt) oder markierst eine Aufgabe mit dem Stern."));
+      b.append(el("p", "", "Tagwerk zeigt deine Aufgaben, du hakst sie mit einem Klick ab und kannst neue schnell eintippen. Dazu gibt es die Aufgabe des Tages: Du schreibst sie selbst (sie wird in Todoist für heute mit Priorität 1 angelegt) oder wählst eine aus der Liste mit dem Stern."));
       const t = inp("password", D.tasks.token, "API-Token einfügen"); t.addEventListener("input", () => { D.tasks.token = t.value.trim(); });
       b.append(field("Todoist API-Token", t, "In Todoist: Profilbild, Einstellungen, Integrationen, Entwickler. Filter für Priorität, Fälligkeit und Projekte findest du später in den Einstellungen."));
     },
@@ -76,7 +95,7 @@ const STEPS = [
     title: "Kalender",
     build(b) {
       b.append(el("h2", "", "Kalender"));
-      b.append(el("p", "", "Tagwerk zeigt die heutigen Termine und liest nur, es ändert nie etwas. Dafür brauchst du die geheime iCal-Adresse deines Kalenders. Sie funktioniert mit Google, Proton, Outlook, Nextcloud und anderen."));
+      b.append(el("p", "", "Tagwerk zeigt die heutigen Termine auf der Tageslinie und liest nur, es ändert nie etwas. Dafür brauchst du die geheime iCal-Adresse deines Kalenders. Sie funktioniert mit Google, Proton, Outlook, Nextcloud und anderen."));
       const s = D.calendar.sources[0] || (D.calendar.sources[0] = { name: "Kalender", url: "" });
       const u = inp("text", s.url, "https://… oder webcal://…"); u.addEventListener("input", () => { s.url = u.value.trim(); });
       b.append(field("iCal-Link", u, "Google: Kalendereinstellungen, Kalender integrieren, Geheime Adresse im iCal-Format. Proton: Kalender teilen, Link zum Abonnieren in einer anderen App. Beim Weiterklicken fragt der Browser einmal nach dem Zugriff."));
@@ -114,7 +133,7 @@ const STEPS = [
     title: "Fokus",
     build(b) {
       b.append(el("h2", "", "Fokus-Timer"));
-      b.append(el("p", "", "Der Timer sitzt oben links und wird beim Start hervorgehoben. Du planst nach Anzahl der Sessions oder nach Gesamtzeit, Pausen gibt es nur zwischen den Sessions. Dazu gibt es Sounds, eine Statistik und einen Knopf für Freedom."));
+      b.append(el("p", "", "Der Timer öffnet sich unten rechts. Du planst nach Anzahl der Sessions oder nach Gesamtzeit, Pausen gibt es nur zwischen den Sessions. Dazu gibt es Sounds, eine Statistik und einen Knopf für Freedom."));
       const row = el("div", "row3");
       for (const [label, key, min, max] of [["Sessions", "sessions", 1, 20], ["Minuten pro Session", "focusMin", 5, 120], ["Minuten Pause", "breakMin", 1, 60]]) {
         const i = inp("number", D.focus[key]); i.min = min; i.max = max;
@@ -127,8 +146,8 @@ const STEPS = [
   { // 6 Extras
     title: "Extras",
     build(b) {
-      b.append(el("h2", "", "Countdown und Hintergrund"));
-      b.append(el("p", "", "Beides optional. Weitere Countdowns und ein eigenes Bild stellst du in den Einstellungen ein."));
+      b.append(el("h2", "", "Countdown und Tagesbild"));
+      b.append(el("p", "", "Beides ist optional. Ohne Unsplash zeigt Tagwerk ein mitgeliefertes Bild. Weitere Countdowns und ein eigenes Bild stellst du in den Einstellungen ein."));
       const it = D.countdown.items[0] || (D.countdown.items[0] = { label: "", date: "" });
       const l = inp("text", it.label, "z. B. Abgabe"); l.addEventListener("input", () => { it.label = l.value.trim(); });
       const d = inp("date", it.date); d.addEventListener("input", () => { it.date = d.value; });
@@ -148,7 +167,7 @@ const STEPS = [
       for (const t of [
         ["F", "startet, pausiert und setzt den Fokus-Timer fort"],
         ["T", "springt in die Schnelleingabe für Aufgaben"],
-        ["H", "setzt die Hauptaufgabe des Tages"],
+        ["H", "setzt die Aufgabe des Tages"],
         ["I", "zeigt die Fokus-Statistik"],
         [",", "öffnet die Einstellungen"],
       ]) { const li = el("li"); const k = el("code", "", t[0]); li.append(k, " " + t[1]); ul.append(li); }
@@ -220,11 +239,17 @@ function buildImport(b) {
       return true;
     } catch (e) { say(e.message === "PASSWORD_REQUIRED" ? "Bitte Passwort eingeben." : e.message === "WRONG_PASSWORD" ? "Falsches Passwort." : e.message); return false; }
   };
-  b.append(el("p", "hint-text", "Hinweis: Beim ersten Mal fragt der Browser für Kalender-Links nochmals nach dem Zugriff. Öffne dazu die Einstellungen und speichere den Kalender erneut."));
+  b.append(el("p", "hint-text", "Hinweis: Beim ersten Mal fragt der Browser für Kalender-Links nochmals nach dem Zugriff. Du erlaubst ihn in den Einstellungen unter Dienste, Kalender."));
 }
 
 function render() {
   const b = $("ob-step"); b.innerHTML = ""; say("");
+  if (stepNo === CONSENT) {
+    buildConsent(b);
+    $("ob-bar").style.width = "0"; $("ob-back").hidden = $("ob-skip").hidden = true;
+    $("ob-next").hidden = false; $("ob-next").textContent = "Einverstanden und weiter";
+    return;
+  }
   const imp = stepNo >= 100;
   if (stepNo === 101) buildFolder(b); else if (imp) buildImport(b); else STEPS[stepNo].build(b);
   const total = STEPS.length - 1;
@@ -238,13 +263,18 @@ function render() {
 function go(n) { stepNo = n; render(); window.scrollTo(0, 0); }
 
 async function finish() {
-  await chrome.storage.local.set({ onboarded: true });
+  await store.set({ onboarded: true });
   location.href = "newtab.html";
 }
 async function persist() { await saveSettings(D); }
 
 $("ob-next").addEventListener("click", async () => {
   say("");
+  if (stepNo === CONSENT) {
+    await giveConsent();
+    if ((await store.get("settings")).settings) location.replace("newtab.html"); else go(0);
+    return;
+  }
   if (stepNo >= 100) { if (await window.__doImport()) await finish(); return; }
   const s = STEPS[stepNo];
   if (s.leave && !(await s.leave())) return;
@@ -259,4 +289,4 @@ $("ob-skip").addEventListener("click", () => {
 });
 $("ob-back").addEventListener("click", () => go(stepNo >= 100 ? 0 : stepNo - 1));
 
-(async () => { D = await loadSettings(); applyTheme(D.appearance, D.background); render(); })();
+(async () => { await store.sealAll(); D = await loadSettings(); applyTheme(D.appearance); if (!(await hasConsent())) stepNo = CONSENT; render(); })();

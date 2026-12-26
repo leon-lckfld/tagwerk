@@ -1,5 +1,22 @@
 # Änderungsprotokoll
 
+## 0.11.0
+- Neue Oberfläche: Uhr und Aufgabe des Tages groß in der Mitte, Countdowns oben links, Wetter oben rechts und immer ein Hintergrundbild. Ohne Unsplash zeigt Tagwerk ein mitgeliefertes Bild
+- Tageslinie am unteren Rand mit der aktuellen Uhrzeit, deinen Terminen und den geplanten Fokus-Sessions. Sie ersetzt den Termin-Kasten. Ein Klick auf einen Termin zeigt die Einzelheiten
+- Aufgaben und Fokus-Timer sind zugeklappt und öffnen sich per Knopf unten links und unten rechts
+- Fokusmodus und Statistik im selben Stil. Erledigte Tagesaufgaben stehen jetzt in der Statistik beim jeweiligen Tag, der nächste Termin auf der Tageslinie
+- Einstellungen als Leiste am rechten Rand mit fünf Bereichen. Änderungen gelten sofort. Beim Update bleiben Zugänge, Kalender, Orte, Countdowns und Zeiten erhalten
+- Neu: sechs Akzentfarben, Regler zum Abdunkeln, Beginn und Ende der Tageslinie. Helle Bilder werden von selbst stärker abgedunkelt
+- Entfernt: Farbthemen, Stil-Vorlagen, einfarbiger Hintergrund, drei Schriftarten, Detailgrad der Termine, Zahl der sichtbaren Aufgaben, Projektnamen und die Schalter für Schnelleingabe, Datum, Uhr, Hauptaufgabe, Countdowns und Wetter
+- Das Passwort des Tagwerk-Ordners bleibt über den Browserneustart gemerkt, bis du den Ordner trennst
+- Kalender werden alle 30 Sekunden geladen statt höchstens alle 10 Minuten
+- Behoben: „Alles zurücksetzen“ trennt jetzt auch den Tagwerk-Ordner, sonst kamen die Einstellungen von dort zurück
+- Alle Daten liegen jetzt verschlüsselt im Browser (AES-256). Der Bestand wird beim Update einmalig umgewandelt. **Ältere Versionen können ihn danach nicht mehr lesen**, vor dem Update also exportieren
+- Vor dem ersten Laden erklärt Tagwerk den Umgang mit deinen Daten und fragt nach deiner Zustimmung, nach dem Update auch einmal bei bestehender Einrichtung
+- Kalender nur noch über `https`. Alte Links mit `http` werden gemeldet
+- Entfernt: Update-Hinweis und die tägliche Abfrage bei GitHub
+- „Alle offenen Aufgaben“ entfällt. Wer es nutzte, hat danach alle Zeiträume ausgewählt
+
 ## 0.10.0
 - **Wichtig beim Update von 0.8 oder älter:** Vorher die Einstellungen exportieren. Seit 0.9.0 hat Tagwerk eine feste Erweiterungs-ID, der Browser übernimmt die alten Daten deshalb nicht
 - Behoben: Antwortete ein Dienst nicht, blieben auch Timer, Hauptaufgabe und alle folgenden Bereiche leer. Jetzt lädt jeder Bereich für sich, nach 15 Sekunden gilt ein Dienst als nicht erreichbar

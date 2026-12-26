@@ -1,13 +1,10 @@
 /* Start der Neuer-Tab-Seite */
 (async function init() {
+  await store.sealAll(); // meist schon im Hintergrundskript erledigt
+  // Ohne Zustimmung lädt und zeigt Tagwerk nichts
+  if (!(await hasConsent())) { location.replace("onboarding.html"); return; }
   await renderAll();
   syncPull();
-  let lastSeen = S.meta.updatedAt;
-  onStorage(["settings"], async (ch) => {
-    const nv = ch.settings.newValue;
-    if (!nv || (nv.meta && nv.meta.updatedAt === lastSeen)) return;
-    lastSeen = nv.meta && nv.meta.updatedAt;
-    if ($("settings").open) return;
-    await renderAll();
-  });
+  // In einem anderen Tab geändert: nur zeichnen, was sich unterscheidet
+  onStorage(["settings"], () => renderAll(false));
 })();

@@ -21,13 +21,30 @@ async function ddSet(k, v) {
   const db = await ddIdb();
   return new Promise((res, rej) => { const t = db.transaction("kv", "readwrite"); if (v === undefined) t.objectStore("kv").delete(k); else t.objectStore("kv").put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); });
 }
+/* Das Passwort bleibt über den Browserneustart gemerkt. Es liegt verschlüsselt in IndexedDB, der Schlüssel dazu
+   lässt sich über die Browser-Schnittstellen nicht auslesen. Das verhindert Klartext auf der Festplatte,
+   schützt aber nicht vor jemandem mit Zugriff auf das ganze Browser-Profil. */
 const ddPw = {
-  get: async () => ((await chrome.storage.session.get("ddPw")).ddPw || ""),
-  set: (pw) => chrome.storage.session.set({ ddPw: pw }),
-  clear: () => chrome.storage.session.remove("ddPw"),
+  async get() {
+    const box = await ddGet("pw").catch(() => null);
+    if (box) {
+      try { return new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: box.iv }, box.key, box.data)); }
+      catch (e) { /* unlesbar: neu fragen */ }
+    }
+    const { ddPw: old } = await chrome.storage.session.get("ddPw"); // von Versionen bis 0.10.0
+    if (old) await ddPw.set(old);
+    return old || "";
+  },
+  async set(pw) {
+    const key = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    await ddSet("pw", { key, iv, data: await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(pw)) });
+    await chrome.storage.session.remove("ddPw");
+  },
+  async clear() { await ddSet("pw", undefined); await chrome.storage.session.remove("ddPw"); },
 };
 /* code: "access" (Ordnerzugriff erneuern), "pw-missing", "pw-wrong" oder leer */
-const ddStatus = (msg, ok = true, code = "") => chrome.storage.local.set({ ddStatus: { msg, ok, code, ts: Date.now() } });
+const ddStatus = (msg, ok = true, code = "") => store.set({ ddStatus: { msg, ok, code, ts: Date.now() } });
 
 async function ddAccess(h, ask) {
   const o = { mode: "readwrite" };
@@ -48,10 +65,10 @@ async function ddWrite(dir, name, text) {
   await w.write(text); await w.close();
 }
 async function ddProfileId() {
-  const { profileId } = await chrome.storage.local.get("profileId");
+  const { profileId } = await store.get("profileId");
   if (profileId) return profileId;
   const id = Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => b.toString(16).padStart(2, "0")).join("");
-  await chrome.storage.local.set({ profileId: id });
+  await store.set({ profileId: id });
   return id;
 }
 
@@ -62,7 +79,7 @@ async function ddSyncStats(dir, pw) {
   let file = null;
   if (raw) { file = JSON.parse(raw); data = await vaultOpen(file, pw, "stats"); }
   const pid = await ddProfileId();
-  const { focusLog = {}, doneLog = {} } = await chrome.storage.local.get(["focusLog", "doneLog"]);
+  const { focusLog = {}, doneLog = {} } = await store.get(["focusLog", "doneLog"]);
   const mine = JSON.stringify(data.profiles[pid] || {});
   data.profiles[pid] = { log: focusLog, done: doneLog };
   const log = {}, done = {};
@@ -71,7 +88,7 @@ async function ddSyncStats(dir, pw) {
     for (const [d, x] of Object.entries(p.log || {})) { const c = log[d] || { s: 0, m: 0 }; log[d] = { s: c.s + x.s, m: c.m + x.m }; }
     for (const [d, list] of Object.entries(p.done || {})) done[d] = [...(done[d] || []), ...list];
   }
-  await chrome.storage.local.set({ statsOthers: { log, done } });
+  await store.set({ statsOthers: { log, done } });
   if (JSON.stringify(data.profiles[pid]) !== mine) await ddWrite(dir, DD_STATS, JSON.stringify(await vaultSeal(data, pw, "stats", Date.now(), vaultSaltOf(file))));
 }
 
@@ -123,10 +140,10 @@ async function ddConnect(password) {
   await ddSyncNow(true);
   return raw ? "existing" : "new";
 }
-async function ddDisconnect() { await ddSet("dir", undefined); await ddPw.clear(); await vaultForgetKeys(); await chrome.storage.local.remove("ddStatus"); }
+async function ddDisconnect() { await ddSet("dir", undefined); await ddPw.clear(); await vaultForgetKeys(); await store.remove("ddStatus"); }
 async function ddInfo() {
   const dir = await ddGet("dir").catch(() => null);
-  const { ddStatus: st } = await chrome.storage.local.get("ddStatus");
+  const { ddStatus: st } = await store.get("ddStatus");
   return { connected: !!dir, name: dir ? dir.name : "", status: st || null, supported: ddSupported() };
 }
 

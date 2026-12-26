@@ -22,14 +22,14 @@ const SHORTCUT_ACTIONS = {
     return pomoSend(pomo.running ? "pause" : "resume");
   },
   settings: () => openSettings(),
-  quickAdd: () => { const i = $("qa-input"); if (!$("qa-form").hidden) i.focus(); },
+  quickAdd: () => { if (S.modules.tasks && !fmOn()) { showPanel("tasks"); if (!$("qa-form").hidden) $("qa-input").focus(); } },
   mainTask: () => { const i = $("main-input"); if (i) i.focus(); },
   stats: () => showStats(),
 };
 
 document.addEventListener("keydown", (e) => {
   if (!S || e.isComposing || e.repeat) return;
-  if ($("settings").open || $("stats").open) return;
+  if (document.querySelector("dialog[open]")) return;
   const combo = comboFrom(e);
   if (!combo) return;
   const t = e.target;

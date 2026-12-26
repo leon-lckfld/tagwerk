@@ -42,30 +42,26 @@ function greetingFor(hour, day, name) {
   return name ? `${base}, ${name}${ask ? "?" : "."}` : `${base}${ask ? "?" : "."}`;
 }
 
-onRender(async (s) => {
+onRender((s) => {
   clearInterval(clockTimer);
-  if (!s.modules.clock) { document.title = document.title || "Tagwerk"; return; }
   const c = s.clock;
   const world = $("worldclocks");
-  world.innerHTML = "";
+  world.textContent = "";
   const worldItems = c.world.map((w) => {
     const item = el("div", "wc");
     const t = el("span", "wc-time"), d = el("span", "wc-day");
-    item.append(el("span", "wc-label", w.label || tzCity(w.tz)), t, d);
+    item.append(el("span", "", w.label || tzCity(w.tz)), t, d);
     world.append(item);
     return { w, t, d };
   });
+  $("clock").classList.toggle("long", c.seconds || !c.hour24);
   const tick = () => {
     const now = new Date();
     $("clock").textContent = fmtClock(now, c.tz, c, c.seconds);
-    const h = hourIn(now, c.tz);
-    $("greeting").textContent = greetingFor(h, dayIn(now, c.tz), s.general.name);
-    $("date").hidden = !c.date;
-    if (c.date) {
-      $("date").textContent = new Intl.DateTimeFormat("de-DE", {
-        timeZone: tzOrUndef(c.tz), weekday: "long", day: "numeric", month: "long",
-      }).format(now) + (c.tz ? `  ·  ${tzCity(c.tz)}` : "");
-    }
+    $("fm-clock").textContent = fmtClock(now, c.tz, c, false);
+    const date = new Intl.DateTimeFormat("de-DE", { timeZone: tzOrUndef(c.tz), weekday: "long", day: "numeric", month: "long" }).format(now);
+    $("date").textContent = date + (c.tz ? ` · ${tzCity(c.tz)}` : "");
+    $("fm-date").textContent = date;
     for (const { w, t, d } of worldItems) {
       t.textContent = fmtClock(now, w.tz, c, false);
       const mainDay = dayIn(now, c.tz), otherDay = dayIn(now, w.tz);
@@ -74,4 +70,4 @@ onRender(async (s) => {
   };
   tick();
   clockTimer = setInterval(tick, 1000);
-});
+}, { on: ["clock"] });

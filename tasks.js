@@ -31,7 +31,7 @@ async function tdProjects(token, force = false) {
 }
 
 /* ---------- Anzeige ---------- */
-let tdExpanded = false, tdSeq = 0;
+let tdSeq = 0;
 let tdShown = null; // { ts, token } der angezeigten Liste
 const tdPoller = poller(5 * 60 * 1000, () => { if (S && S.modules.tasks) loadTasks(S); });
 let tdLast = []; // zuletzt angezeigte offene Aufgaben, auch für den Fokusmodus
@@ -47,27 +47,28 @@ function dueLabel(t, today) {
   return { text: time ? `${lbl} ${time}` : lbl, late: false };
 }
 
-function renderTasks(tasks, projectNames, s) {
+/* Zahl am Knopf. Ein Ausfall soll auch bei zugeklappter Liste auffallen. */
+function renderTaskCount(problem = "") {
+  const n = $("task-count");
+  n.textContent = problem ? "!" : tdShown ? String(tdLast.length) : "";
+  n.title = problem;
+}
+
+function renderTasks(tasks, s) {
   const list = $("task-list"), status = $("task-status");
   const today = localDay();
-  list.innerHTML = "";
-  status.textContent = tasks.length ? "" : "Keine Aufgaben passend zu deinen Filtern.";
+  list.textContent = "";
+  status.textContent = tasks.length ? "" : "Alles erledigt.";
   tdLast = tasks.slice();
-  if (typeof fmRefresh === "function") fmRefresh();
-  const max = s.tasks.max;
-  const shown = tdExpanded ? tasks : tasks.slice(0, max);
-  $("tasks").classList.toggle("scroll", tdExpanded);
-  for (const t of shown) {
+  renderTaskCount();
+  fmRefresh();
+  for (const t of tasks) {
     const { text, late } = dueLabel(t, today);
     const li = el("li", `p${t.priority}` + (late ? " overdue" : ""));
-    const btn = el("button", "check"); btn.title = "Erledigt";
-    const main = el("span", "t-main");
-    main.append(el("span", "t-title", t.content));
-    const proj = projectNames[String(t.project_id)];
-    if (s.tasks.showProject && proj) main.append(el("span", "t-proj", proj));
-    const star = el("button", "star", "☆"); star.title = "Als Hauptaufgabe des Tages markieren"; star.dataset.id = String(t.id);
-    star.addEventListener("click", () => { if (typeof setMainFromTask === "function" && !mainLocked()) setMainFromTask(t); });
-    li.append(btn, main, star);
+    const btn = el("button", "check"); btn.type = "button"; btn.title = "Erledigt"; btn.setAttribute("aria-label", `${t.content}: erledigt`);
+    const star = el("button", "star"); star.type = "button"; setIcon(star, "star", "Als Aufgabe des Tages wählen"); star.dataset.id = String(t.id);
+    star.addEventListener("click", () => { if (!mainLocked()) setMainFromTask(t); });
+    li.append(btn, el("span", "t-title", t.content), star);
     if (text) li.append(el("span", "time", text));
     btn.addEventListener("click", async () => {
       li.classList.add("done");
@@ -75,6 +76,7 @@ function renderTasks(tasks, projectNames, s) {
         await tdFetch(`/tasks/${t.id}/close`, s.tasks.token, { method: "POST" });
         logDone(t.content);
         tdLast = tdLast.filter((x) => String(x.id) !== String(t.id));
+        renderTaskCount();
         if (mainCur && mainCur.id === String(t.id) && !mainCur.done) saveMain({ ...mainCur, done: true });
         setTimeout(() => li.remove(), 500);
       }
@@ -82,37 +84,26 @@ function renderTasks(tasks, projectNames, s) {
     });
     list.append(li);
   }
-  if (typeof markStars === "function") markStars();
-  const more = $("task-more");
-  if (tasks.length > max) {
-    more.hidden = false;
-    more.textContent = tdExpanded ? "Weniger anzeigen" : `+ ${tasks.length - max} weitere anzeigen`;
-  } else { more.hidden = true; }
+  markStars();
 }
 
 async function loadTasks(s) {
   const seq = ++tdSeq; // Antworten älterer Abrufe verwerfen
   const status = $("task-status");
-  if (tdShown && tdShown.token !== s.tasks.token) { tdShown = null; tdLast = []; $("task-list").innerHTML = ""; $("task-more").hidden = true; }
-  if (!s.tasks.token) { status.textContent = "Todoist-Token in den Einstellungen eintragen."; $("task-list").innerHTML = ""; $("task-more").hidden = true; return; }
+  if (tdShown && tdShown.token !== s.tasks.token) { tdShown = null; tdLast = []; $("task-list").textContent = ""; }
+  if (!s.tasks.token) { status.textContent = "Verbinde Todoist in den Einstellungen unter Dienste."; renderTaskCount(); return; }
   try {
-    let raw;
-    if (s.tasks.allOpen) raw = await tdPaged("/tasks", s.tasks.token);
-    else {
-      const q = tdQuery(s.tasks.scopes);
-      if (!q) { renderTasks([], {}, s); status.textContent = "Kein Zeitraum ausgewählt (Einstellungen, Aufgaben)."; return; }
-      raw = await tdPaged("/tasks/filter", s.tasks.token, { query: q });
-    }
-    const unique = Array.from(new Map(raw.map((t) => [String(t.id), t])).values());
-    const tasks = sortTasks(filterTasks(unique, s.tasks, localDay()), s.tasks.sort);
-    let names = {};
-    if (s.tasks.showProject) { try { (await tdProjects(s.tasks.token)).forEach((p) => { names[p.id] = p.name; }); } catch (e) { /* ohne Namen weiter */ } }
+    const q = tdQuery(s.tasks.scopes);
+    if (!q) { tdShown = null; renderTasks([], s); status.textContent = "Wähle in den Einstellungen unter Dienste eine Fälligkeit aus."; return; }
+    const raw = await tdPaged("/tasks/filter", s.tasks.token, { query: q });
     if (seq !== tdSeq) return;
+    const unique = Array.from(new Map(raw.map((t) => [String(t.id), t])).values());
     tdShown = { ts: Date.now(), token: s.tasks.token };
-    renderTasks(tasks, names, s);
+    renderTasks(sortTasks(filterTasks(unique, s.tasks, localDay()), s.tasks.sort), s);
   } catch (e) {
     if (seq !== tdSeq) return;
     status.textContent = (/40[13]/.test(e.message) ? "Todoist-Token ungültig." : "Todoist nicht erreichbar.") + (tdShown ? ` ${standText(tdShown.ts)}.` : "");
+    renderTaskCount(status.textContent);
   }
 }
 
@@ -121,6 +112,4 @@ onRender(async (s) => {
   if (!s.modules.tasks) return;
   tdPoller.start();
   await loadTasks(s);
-}, { net: true });
-$("task-more").addEventListener("click", () => { tdExpanded = !tdExpanded; loadTasks(S); });
-
+}, { net: true, on: ["tasks", "modules"] });
