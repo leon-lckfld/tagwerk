@@ -13,6 +13,8 @@ Stand 26.12.2026, Version 0.11.0, Brave (Chromium 159) unter Windows, headless m
 
 ## Update
 
+Geprüft mit gleicher Erweiterungs-ID. Mit 0.11.0 wechselt sie einmalig auf die ID aus dem Chrome Web Store, dann hilft nur Export und Import oder der Tagwerk-Ordner.
+
 Einstellungen in der alten Version gespeichert, Dateien im selben Ordner ersetzt, Browser neu gestartet und verglichen.
 
 | Von | Ergebnis |

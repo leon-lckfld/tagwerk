@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Tagwerk",
   "version": "0.11.0",
-  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAsZ0tbzi1TwQ4LWJMw/Nt4xgxKLQAbh18aAAODYn8LM84x1BnzjtNlDl9wkCWM7wx4Dq1MpMEqYY/vJsN/fbw3LiA0IM6h9Z2H+iO78noCCK73KAVVpE33hBBI5lYe6SSjDOpigdN9qJ4muCW+SCSiM3/twoQoJRFNsirYRs3nJ93A5jmJ7iFQAeUwTdry36O/BQ0EtW4/uvPH/+iKlAWXlHmadunHjUIf8rI/GviJM0l9KufvMmiv+5pE5YHTFsvsVbQYpzcBgTqxcjISwjgtX+s41EpMvkHZPPg/9N/CGLlTSs/bQ5a6GE5efQVDR+cKH4QR4cW/V/8cKgfnPErKwIDAQAB",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArU68HwCwCl3zm77dHcMSVuZG8Ov2oY4GQdRG5JxJH9zagBfi0xH+E4lnXWUAN74M6r098JI0eZQtpUErppseZPC6s5dVsu2gBw00IrKiS1Ww0ASlh2LBC1jRNlCQWhRahL/wO1OfgSwd+kTajrvaMmSp9OOa3/84x5YKhOxSK0zbNeqK4lOHjyXBhJCi/xIh+6xejpfwnpez51Czvcxkhx2N/XKgZGWviW4Q96j9zp2Wrc7wSY4IoMqdSn0jIW9nDJqu3vWIivjrK5QizhUmvIdnAO92H74wbbg/uwghwUe6TtsrAX6hGMZYJJljxNLYjsEFLDLuhxqLNUvKcf/AhQIDAQAB",
   "description": "Persönlicher neuer Tab mit Aufgaben, Terminen, Wetter und Fokus-Timer.",
   "chrome_url_overrides": {
     "newtab": "newtab.html"

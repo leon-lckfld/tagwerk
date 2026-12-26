@@ -219,9 +219,9 @@ Beim allerersten Installieren öffnet sich automatisch eine Einführung. Zuerst 
 2. Ersetze die Dateien in deinem bisherigen Ordner durch die neuen. Der Ordner muss derselbe bleiben.
 3. Öffne die Erweiterungsseite deines Browsers und klicke bei **Tagwerk** auf das Symbol zum **Neu laden**.
 
-Ab Version 0.9.0 bleiben deine Einstellungen dabei erhalten und werden bei Bedarf automatisch auf das neue Format umgestellt. Exportiere sie trotzdem vorher: Seit 0.11.0 liegen die Daten verschlüsselt im Browser, ältere Versionen können sie danach nicht mehr lesen.
+Ab Version 0.11.0 bleiben deine Einstellungen dabei erhalten und werden bei Bedarf automatisch auf das neue Format umgestellt. Zur Sicherheit kannst du vorher exportieren.
 
-> **Von 0.8 oder älter:** Exportiere deine Einstellungen **vor** dem Update und importiere sie danach. Seit 0.9.0 hat Tagwerk eine feste Erweiterungs-ID. Der Browser behandelt es deshalb als neue Erweiterung und übernimmt nichts. Die Fokus-Statistik ist im Export nicht enthalten.
+> **Von 0.10 oder älter:** Exportiere deine Einstellungen **vor** dem Update und importiere sie danach. Seit 0.11.0 hat Tagwerk dieselbe Erweiterungs-ID wie im Chrome Web Store. Der Browser behandelt es deshalb als neue Erweiterung und übernimmt nichts. Die Fokus-Statistik ist im Export nicht enthalten.
 
 **Bescheid bekommen:** Tagwerk fragt nicht selbst nach neuen Versionen. Du kannst dir aber Mails von GitHub schicken lassen. Klicke dazu auf der Projektseite oben auf **Watch**, dann auf **Custom** und setze das Häkchen bei **Releases**.
 
