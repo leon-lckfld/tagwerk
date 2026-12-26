@@ -20,7 +20,7 @@ function taskBucket(task, today) {
 }
 function filterTasks(tasks, cfg, today) {
   const sc = new Set(cfg.scopes);
-  const bucketOk = (b) => cfg.allOpen || sc.has(b) || (b === "tomorrow" && sc.has("week"));
+  const bucketOk = (b) => sc.has(b) || (b === "tomorrow" && sc.has("week"));
   const prio = new Set(cfg.priorities);
   const proj = new Set(cfg.projects);
   return tasks.filter((t) => bucketOk(taskBucket(t, today))

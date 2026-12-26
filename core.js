@@ -2,11 +2,6 @@
 
 const $ = (id) => document.getElementById(id);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
-const store = {
-  get: (k) => chrome.storage.local.get(k),
-  set: (o) => chrome.storage.local.set(o),
-  remove: (k) => chrome.storage.local.remove(k),
-};
 
 function el(tag, cls, text) {
   const e = document.createElement(tag);
@@ -65,8 +60,7 @@ const hubRun = (fn, arg) => { try { const r = fn(arg); if (r && r.catch) r.catch
 function onStorage(keys, fn) { hub.storage.push({ keys, fn }); }
 function onVisible(fn) { hub.visible.push(fn); }
 function onTick(fn) { hub.tick.push(fn); }
-chrome.storage.onChanged.addListener((ch, area) => {
-  if (area !== "local") return;
+store.onChange(() => hub.storage.flatMap((h) => h.keys), (ch) => {
   for (const h of hub.storage) if (h.keys.some((k) => k in ch)) hubRun(h.fn, ch);
 });
 document.addEventListener("visibilitychange", () => {
@@ -101,32 +95,40 @@ async function logDone(title) {
 /* ---------- Aktuelle Einstellungen und Rendern ---------- */
 let S = null;
 const renderers = [];
-/* net: true für alles, was auf einen Dienst wartet. Der Rest der Seite wartet darauf nicht. */
-function onRender(fn, { net = false } = {}) { renderers.push({ fn, net }); }
+/* on: Bereiche der Einstellungen, von denen die Anzeige abhängt. Ohne Angabe wird immer gezeichnet.
+   net: true für alles, was auf einen Dienst wartet. Der Rest der Seite wartet darauf nicht. */
+function onRender(fn, { net = false, on = null } = {}) { renderers.push({ fn, net, on }); }
 
-/* Elemente sind ein- oder ausgeschaltet (Einstellungen, Allgemein). Ausgeschaltete verschwinden ganz. */
+/* Ausgeschaltete Elemente (Einstellungen, Start) verschwinden ganz */
 function applyModules() {
   for (const k of Object.keys(S.modules)) {
     $$(`[data-module="${k}"]`).forEach((n) => n.classList.toggle("off", !S.modules[k]));
   }
 }
 
-async function renderAll() {
+/* Zeichnet die Seite. Mit force = false nur das, dessen Einstellungen sich seit dem letzten Mal geändert haben. */
+let drawnSettings = {};
+async function renderAll(force = true) {
   S = await loadSettings();
+  const now = Object.fromEntries(Object.entries(S).map(([k, v]) => [k, JSON.stringify(v)]));
+  const todo = renderers.filter((r) => force || !r.on || r.on.some((k) => now[k] !== drawnSettings[k]));
+  drawnSettings = now;
   applyModules();
-  if (typeof applyTheme === "function") applyTheme(S.appearance, S.background);
-  for (const { fn, net } of renderers) {
+  applyTheme(S.appearance);
+  for (const { fn, net } of todo) {
     if (net) { hubRun(fn, S); continue; }
     try { await fn(S); } catch (e) { console.error("Render-Fehler", e); }
   }
 }
 
-/* Einstellungen ändern und speichern. Der Rückgabewert ist der gespeicherte Stand. */
-async function updateSettings(mutator) {
-  const cur = await loadSettings();
-  mutator(cur);
-  S = await saveSettings(cur);
-  if (typeof syncPushSoon === "function") syncPushSoon();
-  return S;
+/* Einstellungen ändern und speichern. Der Rückgabewert ist der gespeicherte Stand.
+   Nacheinander, auch über Tabs hinweg, damit sich schnelle Änderungen nicht überschreiben. */
+function updateSettings(mutator) {
+  return navigator.locks.request("tagwerk-settings", async () => {
+    const cur = await loadSettings();
+    mutator(cur);
+    S = await saveSettings(cur);
+    if (typeof syncPushSoon === "function") syncPushSoon();
+    return S;
+  });
 }
-

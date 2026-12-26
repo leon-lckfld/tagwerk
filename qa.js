@@ -1,5 +1,5 @@
 /* Todoist-Schnelleingabe mit natürlicher Sprache ("Zahnarzt morgen 10 Uhr p1 #Privat") */
-onRender((s) => { $("qa-form").hidden = !s.tasks.quickAdd || !s.tasks.token; });
+onRender((s) => { $("qa-form").hidden = !s.tasks.token; }, { on: ["tasks"] });
 
 $("qa-form").addEventListener("submit", async (e) => {
   e.preventDefault();

@@ -32,7 +32,7 @@ $("breath-no").addEventListener("click", breathClose);
 $("breath-stop").addEventListener("click", breathClose);
 $("breath").addEventListener("close", () => { breathRun++; });
 $("focus-breath").addEventListener("click", breathOpen);
-onRender((s) => { $("focus-breath").hidden = s.focus.breathing === "off"; });
+onRender((s) => { $("focus-breath").hidden = s.focus.breathing === "off"; }, { on: ["focus"] });
 
 /* Nach einer Fokus-Session vorschlagen, wenn die Seite offen ist */
 onStorage(["pomo"], (ch) => {

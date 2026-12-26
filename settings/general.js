@@ -1,136 +1,113 @@
-/* Einstellungen, Reiter Allgemein, Tastenkürzel, Daten und Sync */
+/* Einstellungen, Bereich Allgemein: Name, Tastenkürzel, Daten, Updates */
+function shortcutRow(key, label) {
+  const show = (v) => v || "keine";
+  const i = input("text", show(S.shortcuts[key])); i.readOnly = true; i.className = "key";
+  i.title = "Klicken und Taste drücken, Entf zum Leeren";
+  i.addEventListener("keydown", (e) => {
+    if (e.key === "Tab" || e.key === "Escape") return;
+    e.preventDefault();
+    const v = e.key === "Backspace" || e.key === "Delete" ? "" : comboFrom(e);
+    if (!v && !["Backspace", "Delete"].includes(e.key)) return;
+    i.value = show(v);
+    commit(`shortcuts.${key}`, v);
+  });
+  return row(label, i);
+}
 
-BUILD.general = function (b) {
-  b.append(field("Dein Name (für die Begrüßung)", text("general.name", { placeholder: "z. B. Leon" })));
-  b.append(section("Elemente anzeigen"));
-  b.append(note("Ausgeschaltete Elemente verschwinden von der Startseite."));
-  const c = el("div", "checks");
-  for (const [k, t] of MODULES) c.append(check(`modules.${k}`, t));
-  b.append(c);
-  b.append(section("Einführung"));
-  b.append(button("Einführung noch einmal öffnen", () => window.open(chrome.runtime.getURL("onboarding.html"), "_blank")));
-  b.append(section("Updates"));
-  b.append(check("general.updateCheck", "Einmal täglich bei GitHub nach einer neuen Version fragen"));
-};
+/* Nach Import oder Abgleich: Seite und Leiste mit dem neuen Stand zeichnen */
+async function settingsReplaced() { await renderAll(false); drawSettings(true); }
 
-
-BUILD.shortcuts = function (b) {
-  b.append(note("Klicke in ein Feld und drücke die gewünschte Taste oder Tastenkombination. Mit Entf oder Rücktaste leerst du das Feld. Die Kürzel gelten nur auf der Tagwerk-Seite. Einzelne Tasten wirken nur, wenn du gerade nicht in ein Textfeld tippst. Browser-Kürzel wie Strg+T lassen sich nicht überschreiben."));
-  const labels = { focusToggle: "Fokus starten, pausieren, fortsetzen", settings: "Einstellungen öffnen", quickAdd: "Schnelleingabe für Aufgaben", mainTask: "Hauptaufgabe eingeben", stats: "Statistik öffnen" };
-  for (const [k, t] of Object.entries(labels)) {
-    const row = el("div", "sc-row");
-    const i = document.createElement("input"); i.type = "text"; i.readOnly = true; i.className = "sc"; i.value = D.shortcuts[k] || "–";
-    i.addEventListener("keydown", (e) => {
-      e.preventDefault();
-      if (e.key === "Tab") return;
-      if (e.key === "Backspace" || e.key === "Delete") { D.shortcuts[k] = ""; i.value = "–"; return; }
-      const c = comboFrom(e);
-      if (c) { D.shortcuts[k] = c; i.value = c; }
-    });
-    row.append(el("label", "", t), i);
-    b.append(row);
-  }
-  b.append(button("Standard wiederherstellen", () => { D.shortcuts = { ...DEFAULT_SETTINGS.shortcuts }; draw(); }));
-};
-
-
-BUILD.data = function (b) {
-  const msg = el("div", "status big");
-  /* Export */
-  b.append(section("Einstellungen exportieren"));
-  b.append(note("Die Datei enthält auch deine API-Schlüssel. Mit Passwort wird sie verschlüsselt (AES-256). Ohne Passwort liegen die Schlüssel im Klartext in der Datei."));
-  const p1 = document.createElement("input"); p1.type = "password"; p1.placeholder = "Passwort (optional)"; p1.autocomplete = "new-password";
-  const p2 = document.createElement("input"); p2.type = "password"; p2.placeholder = "Passwort wiederholen"; p2.autocomplete = "new-password";
-  b.append(field("Passwort", p1), field("Wiederholen", p2));
-  b.append(button("Exportieren", async () => {
-    if (p1.value !== p2.value) { msg.textContent = "Die Passwörter stimmen nicht überein."; return; }
-    if (!p1.value && !confirm("Ohne Passwort stehen deine API-Schlüssel unverschlüsselt in der Datei. Trotzdem exportieren?")) return;
-    const cur = await loadSettings();
-    const file = await vaultPack(cur, p1.value);
+function exportForm() {
+  const p1 = input("password", "", "Passwort (optional)"), p2 = input("password", "", "Passwort wiederholen");
+  const box = el("div", "stack");
+  box.append(note("Die Datei enthält deine Zugänge. Mit Passwort wird sie verschlüsselt."), p1, p2, button("Datei speichern", async () => {
+    if (p1.value !== p2.value) { say("Die Passwörter stimmen nicht überein."); return; }
+    if (!p1.value && !confirm("Ohne Passwort stehen deine Zugänge unverschlüsselt in der Datei. Trotzdem exportieren?")) return;
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(file, null, 1)], { type: "application/json" }));
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(await vaultPack(await loadSettings(), p1.value), null, 1)], { type: "application/json" }));
     a.download = `tagwerk-einstellungen-${localDay()}.json`;
     a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-    msg.textContent = p1.value ? "Verschlüsselt exportiert." : "Exportiert (ohne Passwort).";
-  }, "primary"));
+    say(p1.value ? "Verschlüsselt exportiert." : "Ohne Passwort exportiert.");
+  }, "btn primary"));
+  return box;
+}
 
-  /* Import */
-  b.append(section("Einstellungen importieren"));
-  b.append(note("Ersetzt die aktuellen Einstellungen komplett. Dateien älterer Versionen werden automatisch umgewandelt."));
-  const file = document.createElement("input"); file.type = "file"; file.accept = ".json,application/json";
-  const ipw = document.createElement("input"); ipw.type = "password"; ipw.placeholder = "Passwort der Datei"; ipw.autocomplete = "off";
-  const pwf = field("Passwort", ipw); pwf.hidden = true;
+function importForm() {
+  const file = input("file"), pw = input("password", "", "Passwort der Datei"), box = el("div", "stack");
+  file.accept = ".json,application/json"; file.setAttribute("aria-label", "Einstellungsdatei"); pw.hidden = true;
   let parsed = null;
   file.addEventListener("change", async () => {
-    msg.textContent = ""; parsed = null; pwf.hidden = true;
+    say(""); parsed = null; pw.hidden = true;
     if (!file.files[0]) return;
     try {
-      parsed = JSON.parse(await file.files[0].text());
-      const info = vaultInfo(parsed);
-      if (!info.valid) { msg.textContent = "Das ist keine Tagwerk-Einstellungsdatei."; parsed = null; return; }
-      pwf.hidden = !info.encrypted;
-      msg.textContent = info.encrypted ? "Die Datei ist verschlüsselt. Bitte Passwort eingeben." : "Datei bereit zum Import.";
-    } catch (e) { msg.textContent = "Die Datei konnte nicht gelesen werden."; }
+      const data = JSON.parse(await file.files[0].text()), info = vaultInfo(data);
+      if (!info.valid) { say("Das ist keine Tagwerk-Einstellungsdatei."); return; }
+      parsed = data; pw.hidden = !info.encrypted;
+      if (info.encrypted) { say("Die Datei ist verschlüsselt. Bitte Passwort eingeben."); pw.focus(); }
+    } catch (e) { say("Die Datei konnte nicht gelesen werden."); }
   });
-  b.append(field("Datei", file), pwf);
-  b.append(button("Importieren", async () => {
-    if (!parsed) { msg.textContent = "Bitte zuerst eine Datei wählen."; return; }
+  box.append(note("Ersetzt alle aktuellen Einstellungen."), file, pw, button("Übernehmen", async () => {
+    if (!parsed) { say("Bitte zuerst eine Datei wählen."); return; }
     try {
-      const r = await vaultUnpack(parsed, ipw.value);
+      const r = await vaultUnpack(parsed, pw.value);
       await saveSettings(r.settings);
-      if (typeof syncPushSoon === "function") syncPushSoon();
-      msg.textContent = r.newer ? "Importiert. Die Datei war von einer neueren Version, unbekannte Teile wurden ignoriert." : "Importiert.";
-      await renderAll(); D = await loadSettings(); D0 = structuredClone(D); draw();
-    } catch (e) {
-      msg.textContent = e.message === "PASSWORD_REQUIRED" ? "Bitte Passwort eingeben." : e.message === "WRONG_PASSWORD" ? "Falsches Passwort." : e.message;
-    }
-  }, "primary"));
+      syncPushSoon();
+      await settingsReplaced();
+      say(r.newer ? "Importiert. Die Datei stammt aus einer neueren Version, Unbekanntes wurde ausgelassen." : "Importiert.");
+    } catch (e) { say(e.message === "PASSWORD_REQUIRED" ? "Bitte Passwort eingeben." : e.message === "WRONG_PASSWORD" ? "Falsches Passwort." : e.message); }
+  }, "btn primary"));
+  return box;
+}
 
-  /* Tagwerk-Ordner */
-  b.append(section("Tagwerk-Ordner auf deinem Computer"));
-  const syncBox = el("div", "syncbox");
-  b.append(syncBox);
-  const drawSync = async () => {
-    syncBox.innerHTML = "";
+function folderBox() {
+  const wrap = el("div");
+  const draw = async () => {
     const i = await ddInfo();
-    syncBox.append(note("Tagwerk legt Einstellungen und Fokus-Statistik verschlüsselt in einem Ordner auf deinem Computer ab, zum Beispiel unter Dokumente. Bei einer neuen Version oder in einem neuen Browser-Profil holst du alles dort wieder ab, ohne Export und Import."));
-    syncBox.append(note("Wichtig: Das ist kein Konto und kein Passwort für einen Dienst. Es ist nur der Schlüssel, der die Dateien in diesem Ordner verschlüsselt. Es bleibt auf deinem Computer, und wir können es nicht zurücksetzen. Wenn du es vergisst, sind die Dateien nicht mehr lesbar."));
+    const head = (sub) => { const r = el("div", "row"), t = el("span"); t.append(el("span", "", "Tagwerk-Ordner"), el("div", "sub", sub)); r.append(t); return r; };
     if (!i.supported) {
-      syncBox.append(note("Dein Browser blockiert den Ordnerzugriff. Brave tut das standardmäßig. Öffne brave://flags, aktiviere File System Access API und starte Brave neu. Bis dahin helfen Export und Import."));
+      wrap.replaceChildren(head("Vom Browser gesperrt"), note("In Brave öffnest du brave://flags, aktivierst File System Access API und startest neu. Bis dahin helfen Export und Import."));
       return;
     }
     if (i.connected) {
-      syncBox.append(el("div", "status", `Verbunden mit dem Ordner ${i.name}. ${i.status ? i.status.msg : ""}`));
-      const row = el("div", "inline");
-      row.append(
-        button("Jetzt abgleichen", async () => { const r = await ddSyncNow(true); await drawSync(); if (r === "pulled") { await renderAll(); D = await loadSettings(); D0 = structuredClone(D); } }),
-        button("Trennen", async () => { await ddDisconnect(); drawSync(); renderSyncHint(); }));
-      syncBox.append(row);
-    } else {
-      const sp = document.createElement("input"); sp.type = "password"; sp.placeholder = "Passwort für die Dateien im Ordner"; sp.autocomplete = "new-password";
-      syncBox.append(field("Verschlüsselungs-Passwort", sp));
-      const row = el("div", "inline");
-      row.append(button("Ordner wählen und verbinden", async () => {
-        try {
-          msg.textContent = "";
-          const r = await ddConnect(sp.value);
-          await renderAll(); D = await loadSettings(); D0 = structuredClone(D); await drawSync();
-          msg.textContent = r === "existing" ? "Vorhandene Dateien gefunden und übernommen." : "Ordner verbunden. Die Dateien wurden angelegt.";
-        } catch (e) { if (e.name !== "AbortError") msg.textContent = e.message; }
-      }, "primary"));
-      syncBox.append(row);
-      syncBox.append(note("Tipp: Lege im Ordner Dokumente einen Ordner namens Tagwerk an und wähle ihn aus."));
+      wrap.replaceChildren(head(`${i.name}. ${i.status ? i.status.msg : ""}`), btns(
+        button("Abgleichen", async () => { const r = await ddSyncNow(true); if (r === "pulled") await settingsReplaced(); else draw(); renderSyncHint(); }),
+        button("Trennen", async () => { await ddDisconnect(); draw(); renderSyncHint(); })));
+      return;
     }
+    const r = head("Verschlüsselt auf deinem Computer"), form = el("div", "stack"), pw = input("password", "", "Passwort für die Dateien");
+    form.hidden = true;
+    form.append(note("Lege zum Beispiel unter Dokumente einen Ordner Tagwerk an. Das Passwort verschlüsselt nur die Dateien darin. Niemand kann es zurücksetzen."), pw,
+      button("Ordner wählen", async () => {
+        say("");
+        try {
+          const got = await ddConnect(pw.value);
+          await settingsReplaced(); renderSyncHint();
+          say(got === "existing" ? "Vorhandene Dateien übernommen." : "Ordner verbunden.");
+        } catch (e) { if (e.name !== "AbortError") say(e.message); }
+      }, "btn primary"));
+    r.append(button("Verbinden", () => { form.hidden = !form.hidden; if (!form.hidden) pw.focus(); }));
+    wrap.replaceChildren(r, form);
   };
-  drawSync();
+  draw();
+  return wrap;
+}
 
-  /* Zurücksetzen */
-  b.append(section("Zurücksetzen"));
-  b.append(button("Alle Einstellungen löschen", async () => {
-    if (!confirm("Wirklich alle Einstellungen löschen? Exportiere sie vorher, wenn du sie noch brauchst.")) return;
-    await chrome.storage.local.clear();
-    location.reload();
-  }, "danger"));
-  b.append(msg);
+BUILD.general = function () {
+  const slot = el("div");
+  const open = (id, make) => () => { say(""); if (slot.dataset.id === id) { slot.dataset.id = ""; slot.textContent = ""; return; } slot.dataset.id = id; slot.replaceChildren(make()); };
+  const keys = { focusToggle: "Fokus starten oder pausieren", quickAdd: "Neue Aufgabe", mainTask: "Aufgabe des Tages", stats: "Statistik", settings: "Einstellungen" };
+  return [
+    section("Du", text("general.name", "Name", { width: 170 })),
+    section("Tastenkürzel", ...Object.entries(keys).map(([k, t]) => shortcutRow(k, t)),
+      button("Standard wiederherstellen", async () => { await commit("shortcuts", { ...DEFAULT_SETTINGS.shortcuts }); drawSettings(true); }, "link")),
+    section("Deine Daten", folderBox(), btns(button("Exportieren", open("export", exportForm)), button("Importieren", open("import", importForm))), slot),
+    section("Tagwerk", btns(
+      button("Einführung öffnen", () => window.open(chrome.runtime.getURL("onboarding.html"), "_blank"), "link"),
+      button("Alles zurücksetzen", async () => {
+        if (!confirm("Wirklich alle Einstellungen und die Statistik dieses Profils löschen? Exportiere die Einstellungen vorher, wenn du sie noch brauchst.")) return;
+        await ddDisconnect(); // sonst holt der Abgleich alles aus dem Ordner zurück. Die Dateien dort bleiben liegen
+        await store.clear();
+        location.reload();
+      }, "link"))),
+  ];
 };
-

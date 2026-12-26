@@ -45,8 +45,8 @@ async function closeMain() {
 function markStars() {
   $$(".star").forEach((b) => {
     const on = !!(mainCur && mainCur.id && mainCur.id === b.dataset.id);
-    b.textContent = on ? "★" : "☆";
     b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", String(on));
     b.disabled = mainLocked() && !on;
   });
 }
@@ -70,32 +70,43 @@ async function createMain(text) {
   if (id && typeof loadTasks === "function") loadTasks(S);
 }
 
-function renderMain() {
-  const box = $("main-body");
-  if (!box) return;
-  box.innerHTML = "";
-  if (!mainCur) {
-    const f = el("form", "main-form");
-    const i = document.createElement("input");
-    i.id = "main-input"; i.type = "text"; i.placeholder = "Was ist heute das Wichtigste?"; i.maxLength = 200; i.autocomplete = "off";
-    const b = el("button", "primary icon-only"); b.type = "submit"; setIcon(b, "check", "Als Hauptaufgabe setzen");
-    f.append(i, b);
-    f.addEventListener("submit", (e) => { e.preventDefault(); createMain(i.value); });
-    box.append(f);
-    box.append(el("div", "main-hint", S.tasks.token ? "Wird in Todoist angelegt: heute fällig, Priorität 1. Oder markiere unten eine Aufgabe mit dem Stern." : "Oder markiere eine Aufgabe in der Liste mit dem Stern."));
-    return;
-  }
+/* Kreis zum Abhaken mit dem Text der Hauptaufgabe, auf der Startseite und im Fokusmodus */
+function mainRow() {
   const row = el("div", "main-row" + (mainCur.done ? " done" : ""));
-  const chk = el("button", "check big"); chk.title = "Erledigt"; chk.disabled = mainCur.done;
+  const chk = el("button", "check big"); chk.disabled = mainCur.done; chk.type = "button";
+  chk.title = "Erledigt"; chk.setAttribute("aria-label", `${mainCur.content}: erledigt`);
   chk.addEventListener("click", () => completeMain());
-  row.append(chk, el("div", "main-text", mainCur.content));
-  if (!mainLocked()) { const change = el("button", "linkbtn", "ändern"); change.addEventListener("click", () => saveMain(null)); row.append(change); }
-  else row.append(el("span", "main-hint", "festgehalten bis zum Abhaken"));
-  box.append(row);
-  if (mainCur.done) box.append(el("div", "main-hint", "Geschafft. Gut gemacht."));
+  row.append(chk, el("h1", "main-text", mainCur.content));
+  return row;
+}
+function mainForm(id, placeholder) {
+  const f = el("form", "main-form");
+  const i = document.createElement("input");
+  if (id) i.id = id;
+  i.type = "text"; i.placeholder = placeholder; i.maxLength = 200; i.autocomplete = "off"; i.setAttribute("aria-label", "Aufgabe des Tages");
+  f.append(i);
+  f.addEventListener("submit", (e) => { e.preventDefault(); createMain(i.value); });
+  return f;
 }
 
-onRender(async () => { await loadMain(); renderMain(); markStars(); });
+function renderMain() {
+  const box = $("main-body");
+  box.textContent = "";
+  if (!mainCur) {
+    const now = new Date(), tz = S.clock.tz;
+    box.append(el("div", "greeting", greetingFor(hourIn(now, tz), dayIn(now, tz), S.general.name)), mainForm("main-input", "Was ist heute das Wichtigste?"));
+    return;
+  }
+  const row = mainRow();
+  if (!mainLocked()) {
+    const change = el("button", "ibtn quiet"); change.type = "button"; setIcon(change, "edit", "Andere Aufgabe wählen");
+    change.addEventListener("click", async () => { await saveMain(null); $("main-input").focus(); });
+    row.append(change);
+  }
+  box.append(row);
+}
+
+onRender(async () => { await loadMain(); renderMain(); markStars(); }, { on: ["general"] });
 /* In einem anderen Tab geändert: übernehmen. Eigene Änderungen sind schon angezeigt. */
 onStorage(["mainTask"], async () => {
   const before = JSON.stringify(mainCur);
@@ -108,5 +119,4 @@ onTick(async () => {
   if (localDay() === mainDay) return;
   mainDay = localDay();
   await loadMain(); showMain();
-  if (typeof fmLoadDay === "function") fmLoadDay();
 });

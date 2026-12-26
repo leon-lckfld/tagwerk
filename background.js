@@ -1,7 +1,8 @@
 /* Besitzer des Fokus-Zustands: Timer, Phasenwechsel, Benachrichtigungen, Signaltöne. */
-importScripts("settings-core.js", "plan.js");
+importScripts("safe.js", "settings-core.js", "plan.js");
 
-const get = (k) => chrome.storage.local.get(k);
+const get = (k) => store.get(k);
+store.sealAll().catch((e) => console.error(e)); // Bestand früherer Versionen verschlüsseln
 
 /* Alle Änderungen am Fokus-Zustand laufen nacheinander. So können sich Alarm, mehrere Tabs und
    der Neustart nicht gegenseitig überschreiben, und eine Session zählt nur einmal. */
@@ -18,7 +19,7 @@ async function setAlarm(st) {
 }
 /* extra wird im selben Schreibvorgang gespeichert (Statistik) */
 async function setState(st, extra = {}) {
-  await chrome.storage.local.set({ ...extra, pomo: st });
+  await store.set({ ...extra, pomo: st });
   await setAlarm(st);
 }
 
@@ -140,9 +141,9 @@ chrome.runtime.onStartup.addListener(() => {});
 serial(settle);
 
 /* Beim ersten Installieren öffnet sich die Einführung.
-   Nach einem Update räumt Tagwerk Daten früherer Versionen auf (Spotify-Anmeldung, Notiz-Entwurf). */
+   Nach einem Update räumt Tagwerk Daten früherer Versionen auf (Spotify-Anmeldung, Notiz-Entwurf, Update-Abfrage). */
 chrome.runtime.onInstalled.addListener(async (d) => {
-  if (d.reason === "update") chrome.storage.local.remove(["spAuth", "spPlaylists", "spStatus", "noteDraft"]);
+  if (d.reason === "update") store.remove(["spAuth", "spPlaylists", "spStatus", "noteDraft", "updateCache", "updateDismissed"]);
   if (d.reason !== "install") return;
   const { settings } = await get("settings");
   if (settings) return; // Es gibt schon Einstellungen, also keine Einführung

@@ -6,7 +6,7 @@ let syncLast = 0;
 async function syncPull() {
   syncLast = Date.now();
   const r = await ddSyncNow(false);
-  if (r === "pulled") await renderAll();
+  if (r === "pulled") await renderAll(false);
   await renderSyncHint();
 }
 async function renderSyncHint() {
@@ -42,7 +42,7 @@ $("sync-hint").addEventListener("click", async () => {
   }
   syncLast = Date.now();
   const r = await ddSyncNow(true);
-  if (r === "pulled") await renderAll();
+  if (r === "pulled") await renderAll(false);
   renderSyncHint();
 });
 onVisible(() => { if (Date.now() - syncLast > SYNC_MIN_GAP) syncPull(); });

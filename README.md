@@ -4,6 +4,8 @@ Eine eigene Neuer-Tab-Seite für Chromium-Browser mit Uhr, Weltuhren, Tagesbild,
 
 *English in short: A personal new-tab extension for Chromium browsers (Brave, Chrome, Edge). It shows your Todoist tasks, today's calendar events from any iCal link (read-only), weather for up to three places and a Pomodoro timer. Built for myself, tested only in Brave, no support, written with Claude and not reviewed in detail. Use at your own risk. The instructions below are in German.*
 
+![Startseite von Tagwerk mit Uhr, Aufgabe des Tages, Wetter und Tageslinie, mit Beispieldaten](store/bilder/1-startseite.jpg)
+
 ---
 
 ## Wichtig vorab
@@ -25,26 +27,24 @@ Bitte lies diesen Abschnitt, bevor du die Erweiterung benutzt.
 | Funktion | Beschreibung |
 |---|---|
 | Uhr und Weltuhren | Große Uhr mit wählbarer Zeitzone und bis zu drei zusätzlichen Weltuhren |
-| Tagesbild | Jeden Tag ein neues Foto von Unsplash, mit Namen des Fotografen |
-| Hauptaufgabe des Tages | Eine wichtigste Aufgabe, groß in der Mitte. Selbst eintippen (wird in Todoist für heute mit Priorität 1 angelegt) oder in der Liste mit dem Stern markieren |
-| Aufgaben | Todoist-Aufgaben nach deinen Filtern: Priorität, Fälligkeit, Projekte. Ein Klick auf den Kreis hakt sie ab. Eine Schnelleingabe legt neue Aufgaben in natürlicher Sprache an |
-| Countdown | Bis zu drei Daten, auf die du hinarbeitest |
-| Statistik | Abgeschlossene Fokus-Sessions heute, in 7 und 30 Tagen, Serie und Tagesbalken |
-| Termine | Termine des Tages aus bis zu fünf Kalendern per iCal-Link. Nur lesend. Ganztägige Termine ausblendbar, drei Detailgrade |
-| Wetter | Ohne Rahmen oben rechts in der Ecke, die Orte untereinander: aktuelles Wetter, Ausblick und Sonnenauf- und -untergang für bis zu drei Orte |
-| Fokusmodus | Startet eine Session, wechselt die Seite in eine ruhige Ansicht: großer Timer mit ablaufendem Ring, deine Aufgabe, was du heute geschafft hast und der nächste Termin |
+| Hintergrundbild | Jeden Tag ein neues Foto von Unsplash, mit Namen des Fotografen, oder ein eigenes Bild. Ohne Unsplash zeigt Tagwerk ein mitgeliefertes Bild |
+| Aufgabe des Tages | Eine wichtigste Aufgabe, groß in der Mitte. Selbst eintippen (wird in Todoist für heute mit Priorität 1 angelegt) oder in der Aufgabenliste mit dem Stern wählen |
+| Aufgaben | Aufklappbar unten links: Todoist-Aufgaben nach deinen Filtern für Fälligkeit, Priorität und Projekte. Ein Klick auf den Kreis hakt sie ab, das Feld darunter legt neue in natürlicher Sprache an |
+| Countdowns | Bis zu drei Daten, auf die du hinarbeitest, oben links |
+| Statistik | Eigene Seite mit Balken für 14 Tage, Serie, 7 Tagen, 30 Tagen und Gesamtzeit. Ein Klick auf einen Tag zeigt Fokuszeit, Sessions und erledigte Tagesaufgaben |
+| Tageslinie | Dein Tag als Linie am unteren Rand, mit der aktuellen Uhrzeit und den Terminen aus bis zu fünf Kalendern per iCal-Link. Nur lesend. Ein Klick auf einen Termin zeigt Zeit, Ort und Beschreibung |
+| Wetter | Oben rechts: aktuelles Wetter für bis zu drei Orte, für den ersten auch ein Ausblick |
+| Fokusmodus | Startet eine Session, wird die Seite ruhig: großer Ring mit der Restzeit, deine Aufgabe und die Tageslinie |
 | Atempause | Optional, standardmäßig aus. Eine Minute ruhig atmen, auf Wunsch nach jeder Session vorgeschlagen |
-| Fokus-Timer | Oben links. Du planst vor dem Start, entweder nach Anzahl der Sessions oder nach Gesamtzeit, ähnlich wie in den Fokussitzungen der Windows-Uhr. Beim Start wird der Timer farbig hervorgehoben |
+| Fokus-Timer | Aufklappbar unten rechts. Du planst nach Sessions oder Gesamtzeit und siehst die Sessions vor dem Start auf der Tageslinie |
 | Sounds | Eigener Klang am Ende einer Session, einer Pause und des gesamten Fokuszeitraums |
 | Freedom | Ein Knopf, der Freedom zum Starten einer Blockier-Session öffnet |
-| Themes und Stile | Acht Farbthemen (Dunkel, Hell, Hacker, Clean Girl, Fußball, Minimal, Ozean, Abendrot) und ein frei einstellbares eigenes Thema. Dazu fünf Schriftarten und sechs Stil-Vorlagen, die Farben, Schrift und Elemente auf einmal setzen. Funktioniert auch ganz ohne Fotos |
+| Aussehen | Sechs Akzentfarben, drei Schriftarten und ein Regler, der das Bild abdunkelt |
 | Einführung | Beim ersten Start öffnet sich eine Einrichtung. Du wählst, ob du neu bist oder Einstellungen importierst |
 | Tastenkürzel | Frei belegbar, zum Beispiel F für den Fokus-Timer |
-| Eigenes Hintergrundbild | Bild vom Computer statt Unsplash |
-| Einstellungen | In Reiter aufgeteilt. Export und Import als Datei, auf Wunsch mit Passwort |
-| Ein- und Ausschalten | Jedes Element lässt sich in den Einstellungen ein- und ausschalten |
+| Einstellungen | Leiste am rechten Rand mit fünf Bereichen. Änderungen gelten sofort. Export und Import als Datei, auf Wunsch mit Passwort |
+| Ein- und Ausschalten | Tageslinie, Aufgaben und Fokus-Timer lassen sich ausblenden. Countdowns und Wetter erscheinen, sobald etwas eingetragen ist |
 | Tagwerk-Ordner | Optional: Einstellungen und Fokus-Statistik liegen verschlüsselt in einem Ordner auf deinem Computer. Bei Updates oder in neuen Profilen holst du sie dort wieder ab |
-| Update-Hinweis | Zeigt unten einen Hinweis, wenn es auf GitHub eine neuere Version gibt. Lässt sich abschalten |
 
 Alles ist optional. Du kannst zum Beispiel nur das Wetter und die Uhr nutzen und alles andere abschalten.
 
@@ -94,109 +94,84 @@ Die Erweiterung ist nicht im Chrome Web Store. Du lädst sie deshalb als Ordner 
 
 ### 4. Ausprobieren
 
-Öffne einen neuen Tab. Du siehst jetzt die Uhr auf einem dunklen Hintergrund. Alles Weitere richtest du über das Zahnrad ⚙ unten rechts ein.
+Öffne einen neuen Tab. Du siehst jetzt die Uhr auf einem Hintergrundbild. Alles Weitere richtest du über den Knopf mit den Reglern unten rechts ein.
 
 ---
 
 ## Einrichtung
 
-Öffne einen neuen Tab und klicke unten rechts auf das Zahnrad ⚙. Oben im Fenster wählst du den Reiter, unten klickst du auf **Speichern**. Änderungen gelten erst nach dem Speichern.
+Öffne einen neuen Tab und klicke unten rechts auf den Knopf mit den Reglern. Rechts öffnet sich eine Leiste mit fünf Bereichen. Jede Änderung gilt sofort, einen Speichern-Knopf gibt es nicht. Ein Klick neben die Leiste oder Esc schließt sie.
 
-### Reiter Allgemein
+### Start
 
-Dein Name für die Begrüßung. Dazu ein Häkchen für jedes Element (Uhr, Hauptaufgabe, Countdowns, Aufgaben, Termine, Wetter, Fokus-Timer): An heißt, es steht auf der Startseite, aus heißt, es ist ganz weg.
+- **Einblenden:** Tageslinie, Aufgaben und Fokus-Timer. Uhr, Datum und Aufgabe des Tages sind immer da.
+- **Tageslinie:** Beginn und Ende in vollen Stunden. Liegt ein Termin außerhalb, wird die Linie an diesem Tag länger. Ganztägige Termine stehen darüber und lassen sich ausblenden.
+- **Countdowns:** Bis zu drei Einträge mit Name und Datum.
+- **Uhr:** 24-Stunden-Anzeige, Sekunden, Zeitzone und bis zu drei Weltuhren. Zeitzonen schreibst du als Ortsangabe, zum Beispiel `Europe/Berlin`. Der Browser schlägt passende Einträge vor. Leer bedeutet die Zeitzone deines Computers.
 
-### Reiter Design
+### Aussehen
 
-- **Stil-Vorlagen:** *Alles drin*, *Hacker*, *Clean Girl*, *Fußball*, *Minimalist* und *Fokus pur*. Eine Vorlage setzt Farbthema, Schrift und die Auswahl der Elemente. Deine Zugänge, Orte und Kalender bleiben unberührt. Die Änderung erscheint sofort als Vorschau und gilt erst nach dem Speichern.
-- **Farbthema:** Wähle eines der acht Themen oder **Eigenes**. Ein Klick auf ein Thema stellt auch den Hintergrund auf das Thema um (Fußball zeigt ein Spielfeld, Minimal ist weiß). Beim eigenen Thema stellst du Hintergrundverlauf, Textfarbe und Akzentfarbe selbst ein und wählst zwischen dunklen und hellen Karten.
-- **Schriftart:** Standard ist DM Sans, die Schrift aus dem Tagwerk-Logo. Sie liegt der Erweiterung bei. Die übrigen Schriften nimmt Tagwerk von deinem Computer. Die kräftige Sport-Schrift gilt nur für Uhr und Überschriften, damit Texte lesbar bleiben.
+- **Hintergrund:** **Tagesbild** holt jeden Tag ein Foto von Unsplash, dafür brauchst du einen Zugang (siehe Dienste). Als Motiv klappt ein englischer Begriff am besten, zum Beispiel `mountains`. **Eigenes Bild** wird verkleinert und nur in diesem Browser-Profil gespeichert. Export und Tagwerk-Ordner enthalten es nicht.
+- **Abdunkeln:** Mehr davon macht die Schrift besser lesbar. Helle Bilder dunkelt Tagwerk von selbst etwas stärker ab.
+- **Akzentfarbe und Schriftart:** Standard ist DM Sans, die Schrift aus dem Tagwerk-Logo. Sie liegt der Erweiterung bei.
 
-### Reiter Uhr
+### Dienste
 
-Die Zeitzone der Hauptuhr schreibst du als Ortsangabe, zum Beispiel `Europe/Berlin` oder `America/New_York`. Beim Tippen schlägt der Browser passende Einträge vor. Leer bedeutet die Zeitzone deines Computers. Dazu bis zu drei Weltuhren mit eigenem Namen. Außerdem 24-Stunden-Anzeige, Sekunden und Datum.
+Der Punkt vor jedem Dienst zeigt, ob er eingerichtet ist. Ein Klick klappt ihn auf.
 
-### Reiter Aufgaben (Todoist)
+#### Todoist
 
 1. Melde dich bei Todoist im Browser an.
 2. Klicke auf dein Profilbild, dann **Einstellungen**, **Integrationen**, **Entwickler**.
 3. Kopiere den **API-Token** und füge ihn im Feld ein.
 
-Danach legst du fest, was du sehen willst:
-- **Fälligkeit:** überfällig, heute, morgen, nächste 7 Tage, ohne Datum. Mehrere sind kombinierbar. Alternativ **Alle offenen Aufgaben**.
-- **Prioritäten:** P1 bis P4 einzeln an- oder abwählen.
-- **Projekte:** Klicke auf **Projekte laden** und hake die gewünschten an. Ohne Auswahl werden alle Projekte gezeigt.
-- **Darstellung:** Projektnamen anzeigen, Schnelleingabe ein- oder ausblenden, wie viele Aufgaben direkt sichtbar sind (der Rest hinter "weitere anzeigen") und die Sortierung.
+Danach legst du fest, welche Aufgaben du sehen willst: nach Fälligkeit, Priorität und Projekt. Ohne ausgewähltes Projekt zeigt Tagwerk alle.
 
-### Reiter Kalender (jeder iCal-Link)
+#### Kalender (jeder iCal-Link)
 
-Tagwerk liest einen Kalender über seine **geheime iCal-Adresse**. Du meldest dich nirgends an, und es wird nichts verändert. Du kannst bis zu fünf Kalender eintragen. Die Adresse endet meist auf `.ics`, `webcal://` ist ebenfalls erlaubt.
+Tagwerk liest einen Kalender über seine **geheime iCal-Adresse**. Du meldest dich nirgends an, und es wird nichts verändert. Du kannst bis zu fünf Kalender eintragen. Die Adresse endet meist auf `.ics`, `webcal://` ist ebenfalls erlaubt, unverschlüsselte `http://`-Adressen nicht.
 
 Wo du die Adresse findest:
 - **Google Calendar:** Einstellungen, deinen Kalender wählen, **Kalender integrieren**, **Geheime Adresse im iCal-Format**.
 - **Proton Calendar:** Einstellungen, **Kalender**, beim Kalender **Teilen**, dann bei **Mit jedem teilen, der den Link hat** einen Link erzeugen. Wichtig: Es muss der Link zum **Abonnieren in einer anderen App** sein (er endet auf `.ics`). Ein normaler Freigabelink funktioniert nicht.
 - **Outlook, Nextcloud und andere:** Suche nach "iCal-Link", "ICS-Link" oder "Kalender abonnieren".
 
-Beim Speichern fragt der Browser **einmal pro Server**, ob Tagwerk auf diese Adresse zugreifen darf. Das musst du erlauben, sonst kann der Browser den Kalender nicht laden. Der Zugriff gilt nur für die Server deiner Kalender-Links.
+Unter einem neuen Kalender erscheint der Knopf **Zugriff auf den Kalender erlauben**. Der Browser fragt dann **einmal pro Server** nach. Das musst du erlauben, sonst kann er den Kalender nicht laden. Der Zugriff gilt nur für die Server deiner Kalender-Links.
 
-Darstellung:
-- **Ganztägige Termine ausblenden** per Häkchen.
-- **Detailgrad:** *Vollständig* zeigt Zeit, Titel, Ort, Beschreibung, Kalendername und einen Beitrittslink, *Normal* Zeit, Titel und Ort, *Kompakt* nur Zeit und Titel.
+#### Wetter
 
-### Hauptaufgabe, Schnelleingabe und Stern
+Schreibe einen Ortsnamen und klicke auf **Hinzufügen**, bis zu drei Orte sind möglich. Findet sich der Ort nicht, hilft ein genauerer Name wie `Frankfurt am Main`. Für den ersten Ort zeigt Tagwerk auch den Ausblick. Das Wetter kommt von Open-Meteo, ohne Konto und ohne Schlüssel.
 
-- **Hauptaufgabe:** Das Feld unter der Uhr. Was du eintippst, wird in Todoist im Eingang angelegt, heute fällig mit Priorität 1. Alternativ markierst du in der Aufgabenliste eine bestehende Aufgabe mit dem Stern, dann wird an ihr nichts verändert. Ein Klick auf den Kreis hakt sie ab. Am nächsten Tag fragt Tagwerk neu.
-- **Schnelleingabe:** Das Feld über der Aufgabenliste versteht die natürliche Sprache von Todoist, zum Beispiel `Zahnarzt morgen 10 Uhr p1 #Privat`.
+#### Unsplash
 
-### Reiter Wetter
+1. Gehe auf **unsplash.com/developers**, melde dich an und lege mit **New Application** eine App an.
+2. Kopiere den **Access Key** (nicht den Secret Key) in Tagwerk.
 
-Schreibe bis zu drei Ortsnamen, zum Beispiel `Hamburg`. Beim Speichern wird der Ort gesucht. Findet er sich nicht, hilft ein genauerer Name wie `Frankfurt am Main`. Mit einem Häkchen schaltest du Sonnenaufgang und Sonnenuntergang ein oder aus. Das Wetter kommt von Open-Meteo, ohne Konto und ohne Schlüssel.
+#### Freedom
 
-### Reiter Fokus und Sounds
+Freedom hat keine Schnittstelle. Der Knopf im Fokus-Timer öffnet nur die Freedom-Seite, auf der du deine Session startest. Ohne Link verschwindet er.
 
-**Planung:** Wähle, ob du die **Anzahl der Sessions** oder die **Gesamtzeit** festlegst. Dazu stellst du Sessionlänge, kurze Pause und optional eine lange Pause ein (nach jeder wievielten Session, 0 heißt nie). Unter den Feldern siehst du live, was daraus wird, zum Beispiel: `4 Sessions à 25 min, 3 Pausen, gesamt 1 h 55 min`.
+### Fokus
+
+**Zeiten:** Wähle, ob du nach **Sessions** oder nach **Gesamtzeit** planst. Dazu kommen die Länge von Fokus und Pause und auf Wunsch eine lange Pause nach jeder wievielten Session (0 heißt nie). Darunter steht, was daraus wird, zum Beispiel: `4 Sessions à 25 min, 3 Pausen, gesamt 1 h 55 min`.
 
 Die Regeln dahinter:
 - Pausen gibt es nur **zwischen** den Sessions. Der Plan endet nie mit einer Pause.
 - Bei Gesamtzeit füllt Tagwerk so viele Sessions mit Pausen ein, wie hineinpassen. Die letzte Session wird so angepasst, dass die Summe genau stimmt.
 
-Die Planung kannst du auch direkt im Fokus-Kasten (linke Spalte) vor dem Start ändern.
+**Ablauf:**
+- **Automatisch weiter** startet nach jeder Session die Pause und danach die nächste Session.
+- **Fokusmodus beim Start** wechselt in die ruhige Ansicht mit großem Ring. Ist deine Aufgabe abgehakt, wählst du dort die nächste aus Todoist oder tippst eine neue ein. Der Pfeil oben links führt zurück zur normalen Seite.
+- **Aufgabe bis zum Abhaken festhalten** sorgt dafür, dass du während einer Session bei deiner Aufgabe bleibst.
+- **Atempause** ist standardmäßig aus. Du kannst sie auf Knopfdruck oder nach jeder Session anbieten lassen. Sie dauert eine Minute: vier Sekunden ein, sechs Sekunden aus.
 
-**Sounds:** Für das Ende einer Session, einer Pause und des gesamten Fokuszeitraums wählst du je einen Klang oder **Aus**. Mit **Anhören** probierst du ihn aus. Dazu gibt es eine Lautstärke. Die Klänge spielen auch, wenn kein Tab offen ist.
+**Klänge:** Je einer für das Ende einer Session, einer Pause und des ganzen Plans, dazu die Lautstärke. Mit dem Pfeil hörst du ihn an. Die Klänge spielen auch, wenn kein Tab offen ist.
 
-**Ablauf:** Nächsten Abschnitt automatisch starten, Benachrichtigungen ein- oder ausschalten.
+### Allgemein
 
-**Fokusmodus:** Beim Start einer Session wechselt Tagwerk in eine Vollbild-Ansicht. In der Mitte läuft ein Ring mit dem Timer ab. Darunter steht deine Aufgabe. Hake sie ab, dann wählst du die nächste aus deiner Todoist-Liste oder tippst eine neue ein. Rechts oben siehst du, was du heute schon geschafft hast, und deinen nächsten Termin, damit du ihn nicht verpasst. Mit **Verkleinern** gehst du zurück zur normalen Seite, über **Fokusmodus öffnen** im Fokus-Kasten wieder hinein. Du kannst den Fokusmodus in den Einstellungen abschalten.
+**Name:** So begrüßt dich Tagwerk, solange noch keine Aufgabe des Tages feststeht.
 
-**Aufgabe festhalten:** Läuft eine Session und hast du eine Aufgabe gesetzt, bleibt sie festgehalten, bis du sie abgehakt hast. Erst dann kannst du eine neue wählen. Das lässt sich abschalten.
-
-**Atempause:** Standardmäßig aus. Du kannst sie auf Knopfdruck anbieten lassen oder nach jeder Session als kleines Fenster vorschlagen lassen. Sie dauert eine Minute: vier Sekunden ein, sechs Sekunden aus. Das Fenster erscheint nur, wenn der Tab offen ist.
-
-**Freedom:** Freedom hat keine Schnittstelle. Der Knopf öffnet nur die Freedom-Seite, auf der du deine Session startest. Du kannst die Adresse ändern.
-
-### Reiter Countdown
-
-Bis zu drei Einträge mit Name und Datum. Sie erscheinen unter der Uhr.
-
-### Reiter Tastenkürzel
-
-Klicke in ein Feld und drücke die gewünschte Taste. Standard: **F** Fokus starten oder pausieren, **T** Schnelleingabe, **H** Hauptaufgabe, **I** Statistik, **,** Einstellungen. Einzelne Tasten wirken nur, wenn du gerade nicht in ein Textfeld tippst. Browser-Kürzel wie Strg+T lassen sich nicht überschreiben.
-
-### Reiter Hintergrund
-
-Wähle, was hinter allem liegt: **Farbthema**, **Farbe**, **Tagesbild** (Unsplash) oder **Eigenes Bild**. Die Vorschau erscheint sofort, mit Abbrechen bleibt alles beim Alten.
-
-**Farbe:** Eine Palette mit vorausgewählten Farben, dazu ein freies Farbfeld und Eingaben für HEX, RGB und HSL. In jedes Feld kannst du auch Farbnamen (`navy`, `salmon`) oder `rgb(…)` und `hsl(…)` tippen. Ist die Farbe hell, stellt Tagwerk die Schrift auf dunkel um und umgekehrt.
-
-**Eigenes Bild:** Wähle ein Bild von deinem Computer. Es wird verkleinert und nur in diesem Browser-Profil gespeichert. Export und Sync enthalten es nicht.
-
-**Unsplash:**
-
-1. Gehe auf **unsplash.com/developers**, melde dich an und lege mit **New Application** eine App an.
-2. Kopiere den **Access Key** (nicht den Secret Key) in Tagwerk.
-3. Optional ein Suchbegriff, zum Beispiel `mountains`. Englisch klappt am besten. Pro Tag wird ein Bild geholt.
-
-### Reiter Daten und Ordner
+**Tastenkürzel:** Klicke in ein Feld und drücke die gewünschte Taste, Entf leert es. Standard: **F** Fokus starten oder pausieren, **T** neue Aufgabe, **H** Aufgabe des Tages, **I** Statistik, **,** Einstellungen. Einzelne Tasten wirken nur, wenn du gerade nicht in ein Textfeld tippst. Browser-Kürzel wie Strg+T lassen sich nicht überschreiben.
 
 **Exportieren:** Speichert alle Einstellungen in einer Datei. Mit einem Passwort wird sie verschlüsselt (AES-256), sodass deine API-Schlüssel nicht lesbar in der Datei stehen. Ohne Passwort stehen sie im Klartext, davor warnt Tagwerk.
 
@@ -207,34 +182,34 @@ Wähle, was hinter allem liegt: **Farbthema**, **Farbe**, **Tagesbild** (Unsplas
 > **Wichtig: Das Passwort ist kein Konto-Passwort.** Du legst bei Tagwerk kein Konto an. Das Passwort verschlüsselt nur die Dateien in deinem Ordner (AES-256), damit deine API-Schlüssel dort nicht lesbar liegen. Es bleibt auf deinem Computer. Wenn du es vergisst, kann es niemand zurücksetzen, und die Dateien lassen sich nicht mehr öffnen.
 
 1. Lege im Ordner Dokumente einen Ordner namens Tagwerk an.
-2. Vergib ein Passwort und klicke auf **Ordner wählen und verbinden**.
-3. Danach gleicht Tagwerk beim Öffnen und nach jedem Speichern ab. Die jüngere Änderung gewinnt.
+2. Klicke auf **Verbinden**, vergib ein Passwort und klicke auf **Ordner wählen**.
+3. Danach gleicht Tagwerk beim Öffnen und nach jeder Änderung ab. Die jüngere Änderung gewinnt.
 
-In einem neuen Profil oder nach einer Neuinstallation wählst du in der Einführung **Aus meinem Tagwerk-Ordner holen**, zeigst den Ordner einmal und gibst das Passwort ein. Der Browser erlaubt Erweiterungen nicht, selbständig in deinen Ordnern nachzusehen, deshalb muss dieser eine Klick sein. Nach einem Browserneustart braucht Tagwerk das Passwort einmal wieder, dann erscheint unten ein Hinweis, auf den du klickst.
+In einem neuen Profil oder nach einer Neuinstallation wählst du in der Einführung **Aus meinem Tagwerk-Ordner holen**, zeigst den Ordner einmal und gibst das Passwort ein. Der Browser erlaubt Erweiterungen nicht, selbständig in deinen Ordnern nachzusehen, deshalb muss dieser eine Klick sein. Tagwerk merkt sich das Passwort in diesem Browser-Profil, bis du auf **Trennen** klickst. Es liegt dort nicht im Klartext. Wer Zugriff auf dein ganzes Browser-Profil hat, könnte trotzdem herankommen, wie auch an deine übrigen Zugänge.
 
 Die Statistik wird pro Browser-Profil getrennt in dieselbe Datei geschrieben und beim Anzeigen zusammengezählt, sodass sich mehrere Profile nicht überschreiben. Nicht im Ordner liegen der laufende Timer, Zwischenspeicher und das eigene Hintergrundbild.
 
 > **Wichtig für Brave:** Brave sperrt den Ordnerzugriff standardmäßig. Dann zeigt Tagwerk einen Hinweis. Öffne `brave://flags`, aktiviere **File System Access API** und starte Brave neu. Andernfalls bleibt der Weg über Export und Import. Der eingebaute Sync von Chrome funktioniert in Brave nicht für Erweiterungen.
 
-**Zurücksetzen:** Löscht alle Einstellungen dieses Profils.
+**Alles zurücksetzen:** Löscht alle Einstellungen und die Statistik dieses Profils.
 
 ### Einführung
 
-Beim allerersten Installieren öffnet sich automatisch eine Einführung. Sie fragt zuerst, ob du neu bist oder Einstellungen importieren möchtest, und führt dich dann durch Name, Todoist, Kalender, Wetter, Fokus und Extras. Jeder Schritt lässt sich überspringen. Du kannst sie im Reiter Allgemein jederzeit erneut öffnen.
-
-### Update-Hinweis
-
-Tagwerk fragt standardmäßig **einmal am Tag** bei GitHub nach einer neueren Version. Gibt es eine, erscheint unten ein Hinweis mit Link. Mit dem **×** blendest du ihn für diese Version aus. Die Erweiterung aktualisiert sich dadurch nicht selbst. Abschalten kannst du die Abfrage im Reiter Allgemein.
+Beim allerersten Installieren öffnet sich automatisch eine Einführung. Zuerst erklärt sie, was mit deinen Daten passiert. Ohne deine Zustimmung lädt Tagwerk nichts. Danach fragt sie, ob du neu bist oder Einstellungen importieren möchtest, und führt dich dann durch Name, Farbe, Todoist, Kalender, Wetter, Fokus und Extras. Jeder Schritt lässt sich überspringen. Du kannst sie unter Allgemein jederzeit erneut öffnen.
 
 ---
 
 ## So benutzt du es im Alltag
 
-**Fokus starten:** Stelle im Fokus-Kasten Sessions oder Gesamtzeit ein, kontrolliere die Vorschau und klicke auf **Start**. Der Kasten wird blau (Pause grün) und zeigt Restzeit, Session und Gesamtrest. Die Zeit steht auch im Tab-Titel. Mit **Pause**, **Weiter** und **Stopp** steuerst du den Ablauf. Der Timer läuft auch weiter, wenn du den Tab schließt.
+**Aufgabe des Tages:** Tippe sie unter der Uhr ein, dann legt Tagwerk sie in Todoist im Eingang an, heute fällig mit Priorität 1. Oder öffne **Aufgaben** und klicke bei einer vorhandenen auf den Stern, dann wird an ihr nichts verändert. Ein Klick auf den Kreis hakt sie ab, über den Stift daneben änderst du sie. Am nächsten Tag fragt Tagwerk neu.
 
-**Aufgaben abhaken:** Klick auf den Kreis. Die Farbe zeigt die Priorität. Hinter "weitere anzeigen" öffnet sich die komplette Liste mit eigener, dezenter Bildlaufleiste.
+**Aufgaben:** Der Knopf unten links klappt die Liste auf. Die Farbe des Kreises zeigt die Priorität, ein Klick darauf hakt ab. Das Feld darunter versteht die natürliche Sprache von Todoist, zum Beispiel `Zahnarzt morgen 10 Uhr p1 #Privat`.
 
-**Statistik:** Unter dem Fokus-Kasten öffnet **Statistik** die Übersicht. Gezählt werden nur Sessions, die bis zum Ende durchgelaufen sind. Die Daten bleiben in diesem Profil.
+**Termine:** Gleichzeitige Termine liegen untereinander. Ist für einen Namen kein Platz, erscheint er, wenn du mit der Maus auf den Balken zeigst. Ein Klick öffnet die Einzelheiten.
+
+**Fokus starten:** Klicke unten rechts auf **Fokus**, stelle die Zeiten ein und klicke auf **Starten**. Die geplanten Sessions siehst du auf der Tageslinie. Während der Session zeigt der Knopf die Restzeit, sie steht auch im Tab-Titel. Der Timer läuft weiter, wenn du den Tab schließt.
+
+**Statistik:** Das Balkensymbol im Fokus-Kasten öffnet sie. Gezählt werden nur Sessions, die bis zum Ende durchgelaufen sind. Die Daten bleiben in diesem Profil.
 
 ---
 
@@ -244,11 +219,11 @@ Tagwerk fragt standardmäßig **einmal am Tag** bei GitHub nach einer neueren Ve
 2. Ersetze die Dateien in deinem bisherigen Ordner durch die neuen. Der Ordner muss derselbe bleiben.
 3. Öffne die Erweiterungsseite deines Browsers und klicke bei **Tagwerk** auf das Symbol zum **Neu laden**.
 
-Ab Version 0.9.0 bleiben deine Einstellungen dabei erhalten und werden bei Bedarf automatisch auf das neue Format umgestellt. Zur Sicherheit kannst du vorher exportieren.
+Ab Version 0.9.0 bleiben deine Einstellungen dabei erhalten und werden bei Bedarf automatisch auf das neue Format umgestellt. Exportiere sie trotzdem vorher: Seit 0.11.0 liegen die Daten verschlüsselt im Browser, ältere Versionen können sie danach nicht mehr lesen.
 
 > **Von 0.8 oder älter:** Exportiere deine Einstellungen **vor** dem Update und importiere sie danach. Seit 0.9.0 hat Tagwerk eine feste Erweiterungs-ID. Der Browser behandelt es deshalb als neue Erweiterung und übernimmt nichts. Die Fokus-Statistik ist im Export nicht enthalten.
 
-**Bescheid bekommen:** Neben dem Hinweis in der Erweiterung kannst du dir auch Mails von GitHub schicken lassen. Klicke dazu auf der Projektseite oben auf **Watch**, dann auf **Custom** und setze das Häkchen bei **Releases**.
+**Bescheid bekommen:** Tagwerk fragt nicht selbst nach neuen Versionen. Du kannst dir aber Mails von GitHub schicken lassen. Klicke dazu auf der Projektseite oben auf **Watch**, dann auf **Custom** und setze das Häkchen bei **Releases**.
 
 ## Entfernen
 
@@ -266,15 +241,14 @@ Ab Version 0.9.0 bleiben deine Einstellungen dabei erhalten und werden bei Bedar
 | "Todoist-Token ungültig" | Token neu kopieren und ohne Leerzeichen einfügen. Falls er in Todoist neu erzeugt wurde, den neuen verwenden |
 | Hinter einer Meldung steht "Stand 14:05" | Der Dienst ist gerade nicht erreichbar. Angezeigt wird, was Tagwerk um diese Zeit zuletzt geladen hat |
 | "Todoist nicht erreichbar" | Internetverbindung prüfen. Falls es weiter auftritt, hat Todoist eventuell seine Schnittstelle geändert |
-| Hinweis "Zugriff fehlt" beim Kalender | Im Reiter Kalender erneut auf Speichern klicken und die Zugriffsfrage des Browsers erlauben |
+| Hinweis "Zugriff fehlt" beim Kalender | Unter Einstellungen, Dienste, Kalender auf **Zugriff auf den Kalender erlauben** klicken |
 | "Der Link liefert keinen Kalender" | Es ist nicht der iCal-Link. Bei Proton den Link zum Abonnieren in einer anderen App verwenden |
 | Hinweis "Link ungültig oder abgelaufen" | Link beim Anbieter neu erzeugen und eintragen |
 | Tastenkürzel reagieren nicht | Klicke zuerst auf die Seite. In Textfeldern wirken einzelne Tasten nicht |
 | Einstellungen lassen sich nicht synchronisieren | Brave: File System Access API in `brave://flags` aktivieren. Sonst Export und Import nutzen |
-| Termine fehlen oder sind doppelt | Die Erweiterung zeigt nur den einen Kalender, dessen Link du eingetragen hast |
-| Hintergrund bleibt dunkel | Unsplash Access Key prüfen. Unsplash erlaubt in der Demo-Stufe nur eine begrenzte Zahl an Abrufen pro Stunde |
+| Termine fehlen oder sind doppelt | Tagwerk zeigt nur die Kalender, deren Links du eingetragen hast |
+| Das Tagesbild wechselt nicht | Unsplash Access Key prüfen. Unsplash erlaubt in der Demo-Stufe nur eine begrenzte Zahl an Abrufen pro Stunde. Bis dahin zeigt Tagwerk das mitgelieferte Bild |
 | "Ort nicht gefunden" | Den Ortsnamen genauer oder auf Englisch schreiben |
-| Der Update-Hinweis erscheint nicht | Er erscheint nur, wenn das Projekt öffentlich ist und auf GitHub eine neuere Version als **Release** veröffentlicht wurde. Außerdem wird nur einmal am Tag geprüft. Nach einer Abschaltung in den Einstellungen erscheint er gar nicht |
 | Keine Benachrichtigung am Ende der Phase | Erlaube in den Einstellungen deines Betriebssystems Benachrichtigungen für den Browser |
 | Nach dem Verschieben des Ordners geht nichts mehr | Die Erweiterung entfernen und den Ordner am neuen Ort neu laden |
 
@@ -282,23 +256,22 @@ Ab Version 0.9.0 bleiben deine Einstellungen dabei erhalten und werden bei Bedar
 
 ## Datenschutz und Sicherheit
 
-Es gibt **keinen Server von mir**. Die Erweiterung läuft komplett in deinem Browser. Es werden keine Daten an mich oder an Dritte gesendet, außer an die Dienste, die du selbst einrichtest, und die tägliche Update-Abfrage bei GitHub, die du abschalten kannst.
+Es gibt **keinen Server von mir**. Die Erweiterung läuft komplett in deinem Browser. Es werden keine Daten an mich oder an Dritte gesendet, außer an die Dienste, die du selbst einrichtest. Die vollständige Fassung steht in der [Datenschutzerklärung](DATENSCHUTZ.md) (Deutsch und Englisch).
 
 ### Wohin gehen welche Daten?
 
 | Dienst | Was dorthin gesendet wird | Wann |
 |---|---|---|
 | Todoist | Dein API-Token, Abfrage deiner Aufgaben, Meldung "Aufgabe erledigt" | Bei jedem neuen Tab und beim Abhaken |
-| Dein Kalenderanbieter | Die geheime iCal-Adresse, dein ganzer Kalender wird geladen | Pro Kalender höchstens alle 10 Minuten |
+| Dein Kalenderanbieter | Die geheime iCal-Adresse, dein ganzer Kalender wird geladen | Pro Kalender etwa alle 30 Sekunden, solange ein Tagwerk-Tab sichtbar ist |
 | Open-Meteo | Ortsnamen und Koordinaten deiner Orte | Höchstens alle 15 Minuten pro Ort |
 | Unsplash | Dein Access Key und der Suchbegriff | Einmal am Tag |
-| GitHub | Eine anonyme Abfrage nach der neuesten Release-Nummer, ohne Konto und ohne Token | Höchstens einmal am Tag, abschaltbar |
 
 Außerdem sehen all diese Dienste beim Abruf deine **IP-Adresse**, wie bei jeder Website.
 
 ### Wo werden meine Zugangsdaten gespeichert?
 
-Im laufenden Betrieb liegt alles im lokalen Speicher der Erweiterung in deinem Browser, **unverschlüsselt**. Verschlüsselt werden nur Dateien, die du mit Passwort exportierst, und die Dateien im Tagwerk-Ordner. Dazu gehören dein Todoist-Token, die Kalenderadresse und der Unsplash-Key. Das bedeutet:
+Alles liegt im lokalen Speicher der Erweiterung in deinem Browser, **verschlüsselt mit AES-256**: Einstellungen, Zugänge, Aufgaben, Statistik und Zwischenspeicher. Den Schlüssel erzeugt Tagwerk beim ersten Start. Er liegt ebenfalls in deinem Browser-Profil und lässt sich über die Browser-Schnittstellen nicht auslesen. Nach dem Update von einer älteren Version wird der Bestand einmalig umgewandelt. Das bedeutet:
 
 - Wer Zugriff auf dein Browser-Profil hat, etwa durch Schadsoftware auf deinem Computer, kann sie auslesen.
 - Eine Festplattenverschlüsselung und ein gesperrter Computer schützen dich dagegen.
@@ -313,8 +286,8 @@ Im laufenden Betrieb liegt alles im lokalen Speicher der Erweiterung in deinem B
 | Wecker (`alarms`) | Der Fokus-Timer läuft auch bei geschlossenem Tab weiter |
 | Benachrichtigungen (`notifications`) | Meldung am Ende einer Phase |
 | Offscreen-Dokument (`offscreen`) | Spielt die Klänge ab, auch wenn kein Tab offen ist |
-| Optionaler Zugriff auf deine Kalender-Server | Wird erst beim Speichern eines Kalenders angefragt und gilt nur für die Server deiner Links. Technisch lässt der Browser Erweiterungen dafür auch beliebige Adressen anfragen, Tagwerk fragt aber nur nach den eingetragenen |
-| Zugriff auf `api.todoist.com`, `api.open-meteo.com`, `geocoding-api.open-meteo.com`, `api.unsplash.com`, `api.github.com` | Die oben aufgeführten Dienste |
+| Optionaler Zugriff auf deine Kalender-Server | Wird erst nach deinem Klick unter einem neuen Kalender angefragt und gilt nur für die Server deiner Links. Technisch lässt der Browser Erweiterungen dafür auch beliebige Adressen anfragen, Tagwerk fragt aber nur nach den eingetragenen |
+| Zugriff auf `api.todoist.com`, `api.open-meteo.com`, `geocoding-api.open-meteo.com`, `api.unsplash.com` | Die oben aufgeführten Dienste |
 
 Die Erweiterung hat **keinen** Zugriff auf deine anderen Tabs, deinen Verlauf oder die Inhalte anderer Webseiten. Sie lädt außerdem keinen Programmcode aus dem Internet nach.
 
@@ -332,10 +305,10 @@ Die Erweiterung hat **keinen** Zugriff auf deine anderen Tabs, deinen Verlauf od
 - Sehr komplexe Terminserien mit ungewöhnlichen Regeln werden eventuell falsch angezeigt.
 - Wetter nur in Grad Celsius.
 - Der Tagwerk-Ordner braucht den Ordnerzugriff des Browsers, den Brave standardmäßig sperrt.
-- Nach einem Browserneustart fragt der Browser vor dem ersten Schreiben in einen Ordner einmal nach der Erlaubnis.
+- Nach einem Browserneustart kann der Browser vor dem ersten Zugriff auf den Ordner einmal nach der Erlaubnis fragen.
+- Neue Termine erscheinen erst, wenn dein Anbieter sie in den iCal-Link übernimmt. Darauf hat Tagwerk keinen Einfluss.
 - Das Passwort des Tagwerk-Ordners lässt sich nicht zurücksetzen.
 - Timer-Stand, Statistik und eigenes Hintergrundbild sind pro Browser-Profil getrennt.
-- Der Update-Hinweis informiert nur, er installiert nichts.
 - Freedom kann nicht automatisch gestartet werden, weil Freedom keine Schnittstelle dafür anbietet.
 - Todoist kann seine Schnittstelle ändern. Dann kann es sein, dass Funktionen nicht mehr gehen, ohne dass ich es mitbekomme.
 - Keine Übersetzung. Die Oberfläche ist auf Deutsch.
@@ -348,29 +321,33 @@ Die Erweiterung hat **keinen** Zugriff auf deine anderen Tabs, deinen Verlauf od
 |---|---|
 | `manifest.json` | Steckbrief der Erweiterung mit Name, Version und Berechtigungen |
 | `newtab.html`, `newtab.css` | Aussehen der Neuer-Tab-Seite |
+| `safe.js` | Verschlüsselter Speicher, über den alle anderen Dateien lesen und schreiben, und die Zustimmung |
 | `core.js`, `app.js` | Gemeinsame Helfer, Start, Sichtbarkeit der Elemente und die zentrale Stelle für Ereignisse (Speicheränderungen, Tab wieder sichtbar, Takt, regelmäßiges Neuladen) |
 | `clock.js`, `tasks.js`, `tasks-logic.js`, `events.js`, `weather.js`, `bg.js` | Uhr, Aufgaben (Filter- und Sortierlogik getrennt in `tasks-logic.js`), Termine, Wetter und Hintergrund |
+| `dayline.js`, `dayline-logic.js` | Tageslinie, die Berechnungen dazu getrennt in `dayline-logic.js` |
+| `panels.js` | Auf- und Zuklappen von Aufgaben und Fokus-Timer |
 | `focus.js`, `plan.js` | Fokus-Kasten und die Berechnung des Plans |
 | `fm.js`, `breath.js` | Fokusmodus mit Ring-Timer und die Atempause |
 | `background.js` | Der eigentliche Timer, der auch bei geschlossenem Tab weiterläuft |
 | `sounds.js`, `offscreen.html`, `offscreen.js` | Klänge |
 | `icons.js` | Symbole als Inline-SVG |
-| `themes.js` | Farbthemen, Schriften und Stil-Vorlagen |
+| `themes.js` | Akzentfarben, Schriften und Abdunklung |
+| `wallpaper.jpg` | Mitgeliefertes Hintergrundbild |
 | `settings-core.js` | Aufbau, Prüfung und Umwandlung der Einstellungen |
-| `settings-ui.js`, `settings/` | Einstellungsdialog: Bausteine und Dialog in `settings-ui.js`, die Reiter in `settings/look.js` (Design, Hintergrund), `general.js` (Allgemein, Tastenkürzel, Daten), `time.js` (Uhr, Fokus, Countdown) und `sources.js` (Aufgaben, Kalender, Wetter) |
-| `maintask.js`, `qa.js`, `countdown.js`, `stats.js`, `shortcuts.js` | Hauptaufgabe, Schnelleingabe, Countdown, Statistik, Tastenkürzel |
+| `settings-ui.js`, `settings/` | Einstellungsleiste: Bausteine und Rahmen in `settings-ui.js`, die Bereiche in `settings/start.js`, `look.js` (Aussehen), `services.js` (Dienste), `focus.js` und `general.js` (Allgemein) |
+| `maintask.js`, `qa.js`, `countdown.js`, `stats.js`, `shortcuts.js` | Aufgabe des Tages, Eingabe neuer Aufgaben, Countdowns, Statistik, Tastenkürzel |
 | `onboarding.html`, `onboarding.js`, `onboarding.css` | Einführung beim ersten Start |
 | `vault.js`, `datadir.js`, `sync.js` | Verschlüsselung, der Tagwerk-Ordner und sein Abgleich |
-| `update.js` | Prüft einmal am Tag, ob es auf GitHub eine neuere Version gibt. Wer das Projekt forkt, trägt oben in der Datei sein eigenes Repository ein |
 | `ical.js` | Liest die Kalenderdatei und sucht die heutigen Termine heraus |
-| `icon16.png`, `icon48.png`, `icon128.png`, `icon.svg`, `logo-hell.svg`, `logo-dunkel.svg` | App-Symbol und Logo |
+| `icon48.png`, `icon128.png`, `icon.svg`, `logo-dunkel.svg` | App-Symbol und Logo |
 | `fonts/` | DM Sans, die Schrift aus dem Logo, mit Lizenz |
 | `tests/` | Automatische Tests im Browser, siehe unten |
-| `CHANGELOG.md` | Liste der Versionen |
+| `store/` | Bilder und das Skript, das das Paket für den Chrome Web Store baut |
+| `CHANGELOG.md`, `ROADMAP.md`, `DATENSCHUTZ.md` | Liste der Versionen, Pläne und Datenschutzerklärung |
 
 Es gibt keinen Build-Schritt und keine fremden Bibliotheken.
 
-**Tests:** Öffne in der installierten Erweiterung die Seite `chrome-extension://<ID>/tests/index.html`. Die ID steht unter `brave://extensions` oder `chrome://extensions`. Die Seite prüft ohne Netz die Einstellungen samt Migration, die Verschlüsselung, den Fokus-Plan, das Lesen von Kalendern, die Aufgabenfilter, die Farbeingaben und den Versionsvergleich. Vor jeder neuen Version einmal öffnen: Oben muss „Alle … Tests bestanden“ stehen.
+**Tests:** Öffne in der installierten Erweiterung die Seite `chrome-extension://<ID>/tests/index.html`. Die ID steht unter `brave://extensions` oder `chrome://extensions`. Die Seite prüft ohne Netz die Einstellungen samt Migration, die Verschlüsselung, den verschlüsselten Speicher, den Fokus-Plan, das Lesen von Kalendern, die Aufgabenfilter, die Tageslinie und das Aussehen. Vor jeder neuen Version einmal öffnen: Oben muss „Alle … Tests bestanden“ stehen.
 
 ---
 

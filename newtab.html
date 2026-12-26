@@ -11,108 +11,100 @@
   <div id="bg"></div>
   <div id="shade"></div>
 
-  <!-- Raster: linke Spalte, Mitte, rechte Spalte. Leere Spalten fallen weg, nichts liegt übereinander. -->
-  <div id="layout">
-  <aside id="side-l" class="side">
-  <!-- Fokus-Timer -->
-  <section id="focus" class="card focus" data-module="focus">
-    <header>
-      <span class="ttl">Fokus</span>
-      <span id="focus-mini" class="mini"></span>
-      
+  <div id="page">
+    <!-- Oben: Countdowns und Wetter -->
+    <header id="top">
+      <div id="countdowns"></div>
+      <section id="weather" aria-label="Wetter" hidden><div id="weather-cards"></div></section>
     </header>
-    <div class="body">
-      <div id="focus-idle"></div>
-      <div id="focus-run" hidden>
-        <div id="focus-label" class="f-label"></div>
-        <div id="focus-time" class="f-time">00:00</div>
-        <div id="focus-total" class="f-total"></div>
-        <div class="f-btns">
-          <button id="focus-pp" data-icon="pause" title="Pause"></button>
-          <button id="focus-skip" data-icon="next" title="Zum nächsten Schritt springen"></button>
-          <button id="focus-stop" data-icon="stop" title="Abbrechen"></button>
-        </div>
-      </div>
-      <div class="f-tools">
-        <button id="focus-expand" class="ibtn" data-icon="expand" title="Fokusmodus öffnen" hidden></button>
-        <button id="focus-stats" class="ibtn" data-icon="stats" title="Statistik"></button>
-        <button id="focus-breath" class="ibtn" data-icon="breath" title="Atempause" hidden></button>
-        <a id="freedom" class="ibtn" target="_blank" rel="noopener" data-icon="shield" title="Freedom öffnen" hidden></a>
-      </div>
-    </div>
-  </section>
-  </aside>
 
-  <!-- Mitte -->
-  <main>
-    <div data-module="clock" class="center">
+    <!-- Mitte: Uhr, Datum, Aufgabe des Tages -->
+    <main id="center">
       <div id="clock"></div>
       <div id="date"></div>
       <div id="worldclocks"></div>
-      <div id="greeting"></div>
-    </div>
-    <div id="countdowns" data-module="countdown"></div>
-    <section id="main" class="main-task" data-module="main">
-      <div class="main-title">Hauptaufgabe des Tages</div>
-      <div id="main-body"></div>
-      <div id="main-status" class="status"></div>
+      <section id="main" aria-label="Aufgabe des Tages">
+        <div id="main-body"></div>
+        <div id="main-status" class="status" role="status"></div>
+      </section>
+    </main>
+
+    <!-- Fokusmodus: ersetzt Kopf und Mitte, die Tageslinie bleibt stehen -->
+    <section id="fm" aria-label="Fokusmodus" hidden>
+      <header>
+        <button id="fm-min" type="button" class="round" data-icon="back" title="Zurück zur Startseite"></button>
+        <div class="fm-now"><div id="fm-clock" class="big"></div><div id="fm-date" class="sub"></div></div>
+      </header>
+      <div class="fm-center">
+        <div class="fm-ring">
+          <svg viewBox="0 0 320 320" aria-hidden="true">
+            <circle class="trk" cx="160" cy="160" r="150"/>
+            <circle id="fm-arc" class="arc" cx="160" cy="160" r="150" transform="rotate(-90 160 160)"/>
+          </svg>
+          <div class="fm-in"><div id="fm-time">00:00</div><div id="fm-dots" role="img"></div></div>
+        </div>
+        <div id="fm-task"></div>
+        <div class="fm-btns">
+          <button id="fm-pp" type="button" class="round large main" data-icon="pause" title="Pause"></button>
+          <button id="fm-skip" type="button" class="round large" data-icon="next" title="Zum nächsten Schritt springen"></button>
+          <button id="fm-stop" type="button" class="round large" data-icon="stop" title="Beenden"></button>
+          <button id="fm-breath" type="button" class="round large" data-icon="breath" title="Atempause" hidden></button>
+        </div>
+      </div>
     </section>
 
-    <div class="panels">
-      <section id="tasks" class="card panel" data-module="tasks">
-        <header><span class="ttl">Aufgaben</span></header>
-        <div class="body">
-          <form id="qa-form" hidden>
-            <input id="qa-input" type="text" placeholder="Neue Aufgabe, z. B. Zahnarzt morgen 10 Uhr p1" autocomplete="off">
-            <button type="submit" class="primary" aria-label="Hinzufügen">+</button>
-          </form>
-          <div id="qa-msg" class="status"></div>
+    <!-- Unten: Tageslinie, darunter die Leiste mit den aufklappbaren Bereichen -->
+    <footer id="bottom">
+      <section id="dayline" data-module="events" aria-label="Tageslinie">
+        <div class="line-top"><div id="event-allday"></div><div id="event-status" class="status" role="status"></div></div>
+        <div id="line">
+          <div class="track"></div>
+          <div id="line-focus"></div>
+          <div id="event-list"></div>
+          <div class="sun"></div>
+          <div id="line-hours" aria-hidden="true"></div>
+          <div id="event-bubble" class="glass" hidden></div>
+        </div>
+      </section>
+
+      <div id="dock">
+        <section id="tasks" class="glass pop" data-module="tasks" aria-label="Aufgaben" hidden>
           <ul id="task-list"></ul>
-          <button id="task-more" class="linkbtn" hidden></button>
-          <div id="task-status" class="status"></div>
-        </div>
-      </section>
-      <section id="events" class="card panel" data-module="events">
-        <header><span class="ttl">Termine heute</span></header>
-        <div class="body">
-          <ul id="event-list"></ul>
-          <div id="event-status" class="status"></div>
-        </div>
-      </section>
-    </div>
-  </main>
+          <div id="task-status" class="status" role="status"></div>
+          <form id="qa-form" hidden>
+            <input id="qa-input" type="text" placeholder="Neue Aufgabe" title="Versteht Datum und Priorität, z. B. Zahnarzt morgen 10 Uhr p1" aria-label="Neue Aufgabe" autocomplete="off">
+          </form>
+          <div id="qa-msg" class="status" role="status"></div>
+        </section>
+        <section id="focus" class="glass pop" data-module="focus" aria-label="Fokus-Timer" hidden>
+          <div id="focus-idle"></div>
+          <div id="focus-run" hidden>
+            <div id="focus-label" class="sub"></div>
+            <div id="focus-time">00:00</div>
+            <div class="f-btns">
+              <button id="focus-pp" type="button" class="round main" data-icon="pause" title="Pause"></button>
+              <button id="focus-skip" type="button" class="round" data-icon="next" title="Zum nächsten Schritt springen"></button>
+              <button id="focus-stop" type="button" class="round" data-icon="stop" title="Beenden"></button>
+              <button id="focus-expand" type="button" class="round" data-icon="expand" title="Fokusmodus öffnen" hidden></button>
+            </div>
+          </div>
+          <div class="f-foot">
+            <span id="focus-end" class="sub"></span>
+            <button id="focus-breath" type="button" class="round" data-icon="breath" title="Atempause" hidden></button>
+            <button id="focus-stats" type="button" class="round" data-icon="stats" title="Statistik"></button>
+            <a id="freedom" class="round" target="_blank" rel="noopener" data-icon="shield" title="Freedom öffnen" hidden></a>
+          </div>
+        </section>
 
-  <!-- Wetter: ohne Rahmen oben rechts in der Ecke, Orte untereinander -->
-  <section id="weather" class="weather" data-module="weather" aria-label="Wetter" hidden>
-    <div id="weather-cards"></div>
-  </section>
-  </div>
-
-  <!-- Fokusmodus -->
-  <div id="fm" hidden>
-    <button id="fm-min" class="fm-min ibtn" data-icon="shrink" title="Verkleinern, zurück zur normalen Seite"></button>
-    <aside id="fm-side">
-      <div class="card fm-card"><div class="fm-h">Heute geschafft</div><div id="fm-daybody"></div></div>
-      <div id="fm-ev" class="card fm-card" hidden></div>
-    </aside>
-    <div class="fm-center">
-      <div id="fm-label" class="fm-label"></div>
-      <div class="fm-ring">
-        <svg viewBox="0 0 320 320" aria-hidden="true">
-          <circle class="trk" cx="160" cy="160" r="148"/>
-          <circle id="fm-arc" class="arc" cx="160" cy="160" r="148" transform="rotate(-90 160 160)"/>
-        </svg>
-        <div id="fm-time" class="fm-time">00:00</div>
+        <button id="dock-tasks" type="button" class="pill" data-module="tasks" data-icon="list" aria-expanded="false" aria-controls="tasks">Aufgaben <b id="task-count"></b></button>
+        <div id="hints">
+          <button id="sync-hint" type="button" class="hint warn" hidden></button>
+          <span id="credit"></span>
+        </div>
+        <button id="dock-focus" type="button" class="pill" data-module="focus" data-icon="timer" aria-expanded="false" aria-controls="focus"><span id="focus-mini">Fokus</span></button>
+        <button id="open-settings" type="button" class="round" data-icon="gear" title="Einstellungen"></button>
       </div>
-      <div id="fm-total" class="fm-total"></div>
-      <div class="f-btns fm-btns">
-        <button id="fm-pp" data-icon="pause" title="Pause"></button>
-        <button id="fm-skip" data-icon="next" title="Zum nächsten Schritt springen"></button>
-        <button id="fm-stop" data-icon="stop" title="Abbrechen"></button>
-        <button id="fm-breath" data-icon="breath" title="Atempause" hidden></button>
-      </div>
-      <div id="fm-task" class="fm-task"></div>
-    </div>
+    </footer>
   </div>
 
   <dialog id="breath">
@@ -139,35 +131,32 @@
     </form>
   </dialog>
 
-  <footer>
-    <span id="credit"></span>
-    <span id="update-hint" class="hint" hidden></span>
-    <span id="sync-hint" class="hint warn" hidden></span>
-    <button id="open-settings" class="gear" data-icon="gear" title="Einstellungen"></button>
-  </footer>
-
-  <dialog id="stats">
-    <div class="dlg-head"><h2>Fokus-Statistik</h2><button type="button" id="stats-close" class="x" aria-label="Schließen">×</button></div>
-    <div id="stats-body"></div>
-    <div class="dlg-foot"><button type="button" id="stats-reset">Statistik löschen</button></div>
+  <dialog id="stats" aria-labelledby="stats-title">
+    <header>
+      <button type="button" id="stats-close" class="round" data-icon="back" title="Zurück zur Startseite"></button>
+      <h1 id="stats-title">Fokus</h1>
+      <button type="button" id="stats-reset" class="pill">Löschen</button>
+    </header>
+    <div class="stats-mid">
+      <div class="stats-day" aria-live="polite"><div id="stats-time"></div><div id="stats-day"></div></div>
+      <div id="stats-bars" role="group" aria-label="Fokuszeit der letzten 14 Tage"></div>
+    </div>
+    <div id="stats-tiles"></div>
   </dialog>
 
-  <dialog id="settings">
-    <form method="dialog" id="settings-form">
-      <div class="dlg-head">
-        <h2>Einstellungen</h2>
-        <button type="button" id="settings-close" class="x" aria-label="Schließen">×</button>
+  <dialog id="settings" class="glass" aria-labelledby="settings-title">
+    <header>
+      <div class="set-head">
+        <h1 id="settings-title" tabindex="-1" autofocus>Einstellungen</h1>
+        <button type="button" id="settings-close" class="ibtn" data-icon="close" title="Schließen"></button>
       </div>
-      <nav id="tabs"></nav>
-      <div id="tab-body"></div>
-      <div class="dlg-foot">
-        <span id="save-msg" class="status"></span>
-        <button type="button" id="settings-cancel">Abbrechen</button>
-        <button type="submit" id="settings-save" class="primary">Speichern</button>
-      </div>
-    </form>
+      <nav id="tabs" aria-label="Bereiche"></nav>
+    </header>
+    <div id="tab-body"></div>
+    <div id="set-msg" class="status" role="status"></div>
   </dialog>
 
+  <script src="safe.js"></script>
   <script src="settings-core.js"></script>
   <script src="icons.js"></script>
   <script src="themes.js"></script>
@@ -179,10 +168,12 @@
   <script src="clock.js"></script>
   <script src="tasks-logic.js"></script>
   <script src="tasks.js"></script>
+  <script src="panels.js"></script>
+  <script src="dayline-logic.js"></script>
+  <script src="dayline.js"></script>
   <script src="events.js"></script>
   <script src="weather.js"></script>
   <script src="bg.js"></script>
-  <script src="update.js"></script>
   <script src="focus.js"></script>
   <script src="datadir.js"></script>
   <script src="sync.js"></script>
@@ -193,10 +184,11 @@
   <script src="breath.js"></script>
   <script src="stats.js"></script>
   <script src="settings-ui.js"></script>
+  <script src="settings/start.js"></script>
   <script src="settings/look.js"></script>
+  <script src="settings/services.js"></script>
+  <script src="settings/focus.js"></script>
   <script src="settings/general.js"></script>
-  <script src="settings/time.js"></script>
-  <script src="settings/sources.js"></script>
   <script src="shortcuts.js"></script>
   <script src="app.js"></script>
 </body>
